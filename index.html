@@ -24,10 +24,14 @@
   #pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px}
   #toast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);font-size:24px;font-weight:800;letter-spacing:.04em;text-shadow:0 2px 20px #000;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center;width:min(86%,440px);box-sizing:border-box;background:rgba(10,12,20,.78);padding:10px 18px;border-radius:14px}
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
-  #panel{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);width:min(440px,calc(100% - 28px));background:rgba(10,12,20,.85);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px 18px;box-sizing:border-box;display:none;text-align:center}
+  #panel{position:fixed;left:50%;bottom:170px;z-index:30;transform:translateX(-50%);width:min(440px,calc(100% - 28px));background:rgba(10,12,20,.96);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px 18px;box-sizing:border-box;display:none;text-align:center;box-shadow:0 18px 60px #000b}
   #inv{position:fixed;left:10px;bottom:132px;display:flex;flex-wrap:wrap;gap:6px;max-width:46%;background:rgba(0,0,0,.5);padding:6px 8px;border-radius:10px;align-items:center}
   #inv .ttl{width:100%;font-size:10px;letter-spacing:.08em;color:#aab;font-family:ui-monospace,Menlo,monospace}
   .chip{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);font-size:22px;font-weight:800;cursor:pointer;padding:0}
+  .chip.numchip{border-radius:50%;background:#fff;color:#111;border:3px solid #b9c6df;box-shadow:0 2px 8px #0008}
+  .invsection{width:100%;font:800 10px ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#aab;margin-top:3px}
+  .keymini{display:flex;align-items:center;gap:3px;padding:4px 7px;border-radius:8px;background:#151a31;font:800 11px ui-monospace,Menlo,monospace}
+  .keymini i{display:block;width:9px;height:9px;border-radius:2px;background:#343a52}.keymini i.on{background:#ffd166;box-shadow:0 0 6px #ffd166}
   .chip:active{background:rgba(255,255,255,.3)}.pop{animation:pop .9s}.shake{animation:shake .45s}
   @keyframes pop{30%{transform:scale(1.4)}}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
   #gest{position:fixed;left:0;right:0;bottom:2px;text-align:center;font-size:11px;color:#a9a6c8;pointer-events:none;padding:0 10px}
@@ -61,7 +65,7 @@
   #cs-open{position:fixed;right:70px;bottom:24px;z-index:20;background:#6c5ce7;color:#fff;border:none;font:800 12px ui-monospace,Menlo,monospace;letter-spacing:.08em;padding:7px 12px;border-radius:999px;opacity:.85;cursor:pointer}
   @media (max-width:560px){#cs-open{bottom:118px}}
   #devlink{position:fixed;right:10px;bottom:24px;z-index:20;background:#e5484d;color:#fff;text-decoration:none;font:800 12px ui-monospace,Menlo,monospace;letter-spacing:.08em;padding:7px 12px;border-radius:999px;opacity:.85}
-  #demoQuick{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:21;display:none;gap:5px;padding:5px;background:rgba(8,10,24,.82);border:1px solid rgba(255,255,255,.18);border-radius:13px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  #demoQuick{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:21;display:none;flex-wrap:wrap;justify-content:center;max-width:min(720px,70vw);gap:5px;padding:5px;background:rgba(8,10,24,.9);border:1px solid rgba(255,255,255,.18);border-radius:13px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
   #demoQuick button{border:0;border-radius:9px;background:rgba(255,255,255,.13);color:#eef;font:800 11px ui-monospace,Menlo,monospace;padding:8px 10px;cursor:pointer;white-space:nowrap}
   #demoQuick button:hover,#demoQuick button:focus{background:#5aa2ff;color:#07152d;outline:none}
   @media (max-width:560px){#devlink{bottom:118px}}
@@ -74,7 +78,7 @@
   #sudokuNums{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
   #sudokuNums button{height:48px;border:0;border-radius:10px;background:#5aa2ff;color:#08142d;font-size:19px;font-weight:900;cursor:pointer;line-height:1.05}
   #sudokuNums button small{display:block;font:800 10px ui-monospace,Menlo,monospace;margin-top:2px}
-  #sudokuNums button.missing{background:#26314f;color:#9ca7c7}
+  #sudokuNums button.missing{background:#30364f;color:#7d869f;filter:saturate(.25)}
   #sudokuNums button.new{animation:bankblink .85s ease-in-out infinite}
   #sudokuNums button:disabled{opacity:.28;cursor:not-allowed}
   @keyframes bankblink{50%{background:#ffd166;box-shadow:0 0 18px #ffd166;color:#312407}}
@@ -89,7 +93,8 @@
 <div id="fade"></div>
 <a id="devlink" href="dev/">Dev</a>
 <div id="demoQuick" aria-label="Quick demo rooms">
-  <button data-room="white">Sudoku</button><button data-room="sky">Sky</button><button data-room="water">Water</button><button data-room="floor">Traversal</button><button data-room="solar">Solar</button><button data-room="yellow">Yellow</button><button data-room="pink">Pink</button>
+  <button data-entry="white-1">W1</button><button data-entry="white-2">W2</button><button data-entry="white-3">W3</button><button data-entry="white-4">W4</button><button data-entry="white-5">W5</button>
+  <button data-entry="blue-1">B1</button><button data-entry="blue-2">B2</button><button data-entry="blue-3">B3</button><button data-entry="blue-4">B4</button><button data-entry="blue-5">B5</button><button data-action="solve">Solve room</button>
 </div>
 <div id="inv"></div>
 <div id="sudokuUI"><div id="sudokuNote"></div><div id="sudokuBankTitle">AVAILABLE NUMBER TILES</div><div id="sudokuNums"></div></div>
@@ -321,10 +326,14 @@ async function walk(path){for(const st of path){const a=frame(on),b=frame(st);co
     standOn(st);if(wrap)faceCamTo(b.N)}}
 async function walkTo(st){if(st===on)return;arrived=false;const path=bfs(s=>s===st);act();if(!path){toast('No path there yet\nTry Puzzle mode');return}
   busy=true;await walk(path);if(on.black)await fallInto(on);else{busy=false;arrivedSurface()}hud()}
-function arrivedSurface(){arrived=true;if(mazePickup&&on===mazePickup.st){const p=mazePickup;mazePickup=null;setGoal(null);discoverNumber(p.owner,p.discovery,'OUTER MAZE NUMBER FOUND');activateNextMazePickup(p.owner);if(!mazePickup)setGoal(nextGoal())}else if(entAt(on)){toast(on===goal?'You found it!\nPress Enter to go inside':'A room entrance\nPress Enter to go inside')}hud()}
+function arrivedSurface(){arrived=true;const orb=NUMBER_ORBS.find(x=>x.st===on);if(orb){collectNumberOrb(orb)}else if(entAt(on)){toast(on===goal?'You found it!\nPress Enter to go inside':'A room entrance\nPress Enter to go inside')}hud()}
 // arrow keys: pick the tile direction that best matches the screen direction
 const camDir=k=>{const r=V(1,0,0).applyQuaternion(cam.quaternion),u=V(0,1,0).applyQuaternion(cam.quaternion);return k==='up'?u:k==='down'?u.negate():k==='right'?r:r.negate()};
 async function keyStep(k){if(busy||turning)return;act();const want=camDir(k);
+  if(where==='room'&&room&&room.kind==='sudoku6'&&room.phase==='floor'){
+    if(!room.current){if(k!=='right')return toast('Press D or Right to step from the entry onto the glowing tile');const[r,c]=room.route[0];return walkSudokuFloor(r,c)}
+    const d={up:[-1,0],down:[1,0],left:[0,-1],right:[0,1]}[k],r=room.current[0]+d[0],c=room.current[1]+d[1];if(r<0||r>5||c<0||c>5)return toast('The wall blocks that direction');return walkSudokuFloor(r,c)
+  }
   if(where==='surface'&&mode==='puzzle'){if(k==='left')az+=90;if(k==='right')az-=90;if(k==='up')el=Math.min(75,el+30);if(k==='down')el=Math.max(-75,el-30);return}
   if(where==='surface'){if(mode!=='explore')return;const f=frame(on);const w0=want.clone().sub(f.N.clone().multiplyScalar(want.dot(f.N)));
     const w=[f.X,f.X.clone().negate(),f.Y,f.Y.clone().negate()].reduce((a,b)=>b.dot(w0)>a.dot(w0)?b:a);
@@ -494,7 +503,7 @@ const PAIRS=[...[3,1,2,4].map(v=>['clock','sudoku',itemOf('num',v)]),...Object.k
 // 6 stand-alone rooms: solve them on their own, get a power that fits the room
 const SOLO=[0,1,2].map(i=>['stroke',itemOf('pen',i)]).concat([0,1,2].map(i=>['lamps',itemOf('compass',i)]));
 const NAMES={clock:'Clock Room',sudoku:'Sudoku Room',sudoku6:'White Sudoku',sky:'Sky Alignment',water:'Water Alignment',blueHard:'Deep Blue Challenge',solar:'Solar Reflection',yellow:'Yellow Colour Room',pink:'Pink Shape Room',lamps:'Lamp Room',gemdoor:'Gem Door',stroke:'One-Stroke Room',pedestal:'Shape Pedestal'};
-let ENT=[],inv=[],tutDone=false,visitedTut=false,leaveGlow=false,activeWhite=null,whiteVisitCount=0,blueTutorialDone=false,mazePickup=null,devBlueTarget=null;
+let ENT=[],inv=[],tutDone=false,visitedTut=false,leaveGlow=false,activeWhite=null,whiteVisitCount=0,blueTutorialDone=false,NUMBER_ORBS=[],orbRewardQueue=[],devBypass=false;
 const KEY_PROGRESS={white:{pieces:0,unlocked:false,green:false},blue:{pieces:0,unlocked:false,green:false}};
 const isCenter=e=>!!(e&&e.st&&e.st.center),colorRole=e=>e&&e.role==='white'?'white':e&&(['sky','water','blue-hard'].includes(e.role))?'blue':e&&e.role;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -533,7 +542,9 @@ function makeEntrances(){
     }
     return{id:`entrance-${st.id}`,type,role,st,visited:false,solved:false,state:'unvisited'}
   });
-  ENT.forEach(e=>{e.dot=makePit(e);const[ax,ay]=anchorSpin(e.st);e.dot.position.set(ax,ay,0);e.st.spin.add(e.dot)});refreshProgressIcons()}
+  const whites=ENT.filter(e=>e.role==='white'),whiteOuter=whites.filter(e=>!isCenter(e)),whiteCenter=whites.find(isCenter);whiteOuter.forEach((e,i)=>e.devIndex=i+1);if(whiteCenter)whiteCenter.devIndex=5;
+  const blues=ENT.filter(e=>colorRole(e)==='blue'),blueOuter=blues.filter(e=>!isCenter(e)),blueCenter=blues.find(isCenter),rewards=[2,5,4];blueOuter.forEach((e,i)=>{e.devIndex=i+1;e.reward=i<3?{kind:'num',value:rewards[i]}:{kind:'fragment',part:'leftU',value:3}});if(blueCenter){blueCenter.devIndex=5;blueCenter.reward={kind:'num',value:3,part:'rightU'}}
+  ENT.forEach(e=>{e.dot=makePit(e);const[ax,ay]=anchorSpin(e.st);e.dot.position.set(ax,ay,0);e.st.spin.add(e.dot)});whiteOuter.forEach(e=>setEntranceIcon(e,'W','#fff6e6','#13235f'));blueOuter.forEach(e=>setEntranceIcon(e,e.reward.kind==='num'?String(e.reward.value):'U','#d7f5ff','#164d77'));refreshProgressIcons();makeNumberOrbs()}
 // an entrance looks like a pit sunk into the path: dark rim, shaft going down, black bottom
 const pitTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,4,64,64,64);
   g.addColorStop(0,'#8f88b8');g.addColorStop(.5,'#d9d5ee');g.addColorStop(.85,'#f7f5ff');g.addColorStop(1,'#ffffff');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
@@ -544,26 +555,25 @@ function makePit(entry){const g=new THREE.Group();const top=.087,R=.085;
   const glow=new THREE.Mesh(new THREE.RingGeometry(R*.25,R*.45,32),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0,depthWrite:false}));glow.position.z=top+.0015;g.add(glow);
   const icon=new THREE.Mesh(new THREE.PlaneGeometry(.12,.12),new THREE.MeshBasicMaterial({transparent:true,depthTest:false}));icon.position.z=top+.006;icon.renderOrder=9;icon.visible=false;g.add(icon);
   g.userData={rim,mouth,glow,icon};return g}
-function setEntranceIcon(e,text,bg='#fff6e6',fg='#13235f'){if(!e||!e.dot||!e.dot.userData.icon)return;const m=e.dot.userData.icon;m.material.map=label(text,{bg,fg,size:text.length>1?130:220});m.material.needsUpdate=true;m.visible=!!text}
+function badgeTex(title,sub='',bg='#fff6e6',fg='#13235f'){const c=document.createElement('canvas');c.width=512;c.height=320;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font='900 112px Arial';x.fillText(title,256,125);if(sub){x.font='900 54px Arial';x.fillText(sub,256,235)}return new THREE.CanvasTexture(c)}
+function orbTex(v){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.clearRect(0,0,256,256);x.beginPath();x.arc(128,128,112,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.lineWidth=9;x.strokeStyle='#111';x.stroke();x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';x.font='900 175px Arial';x.fillText(String(v),128,142);return new THREE.CanvasTexture(c)}
+function setEntranceIcon(e,text,bg='#fff6e6',fg='#13235f',sub=''){if(!e||!e.dot||!e.dot.userData.icon)return;const m=e.dot.userData.icon;m.material.map=sub?badgeTex(text,sub,bg,fg):label(text,{bg,fg,size:text.length>1?130:220});m.material.needsUpdate=true;m.scale.set(sub?2.8:2.05,sub?1.75:2.05,1);m.visible=!!text}
+function spawnNumberOrb(reward,st){const g=new THREE.Group(),ball=new THREE.Mesh(new THREE.SphereGeometry(.105,20,14),std('#ffffff',{roughness:.3})),sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:orbTex(reward.value),transparent:true,depthTest:false,depthWrite:false}));sprite.scale.set(.145,.145,1);sprite.position.set(0,0,0);sprite.renderOrder=99;g.add(ball,sprite);const[ax,ay]=anchorSpin(st);g.position.set(ax,ay,.29);g.userData.baseZ=.29;st.spin.add(g);NUMBER_ORBS.push({reward,st,g});return g}
+function makeNumberOrbs(){NUMBER_ORBS.forEach(x=>x.g.parent&&x.g.parent.remove(x.g));NUMBER_ORBS=[];orbRewardQueue=WHITE_LEVELS.flatMap((L,li)=>L.controlled.filter(x=>x.source==='maze').map((x,i)=>({id:`maze-${li+1}-${i}`,value:x.value})));const slots=stickers.filter(st=>['U','B'].includes(st.face)&&!ENT.some(e=>e.st===st));slots.forEach(st=>{const reward=orbRewardQueue.shift();if(reward)spawnNumberOrb(reward,st)})}
+function collectNumberOrb(orb){NUMBER_ORBS=NUMBER_ORBS.filter(x=>x!==orb);if(orb.g.parent)orb.g.parent.remove(orb.g);giveItem(itemOf('num',orb.reward.value,orb.reward.id));toast(`NUMBER ${orb.reward.value} COLLECTED\nIt can unlock a gray ${orb.reward.value} on any Sudoku wall`);const next=orbRewardQueue.shift();if(next)spawnNumberOrb(next,orb.st);hud()}
 function refreshProgressIcons(){
   if(!ENT.length)return;
-  ['white','blue'].forEach(color=>{const center=ENT.find(e=>colorRole(e)===color&&isCenter(e));if(!center||center.solved)return;const p=KEY_PROGRESS[color];setEntranceIcon(center,p.unlocked?'◆':`🔒${p.pieces}/4`,color==='white'?'#fff6e6':'#d7f5ff',color==='white'?'#13235f':'#164d77')});
-  const green=ENT.find(e=>e.role==='green'&&isCenter(e));if(green&&!green.solved){const n=Number(KEY_PROGRESS.white.green)+Number(KEY_PROGRESS.blue.green);setEntranceIcon(green,`🔒${n}/5`,'#d9f6e5','#1b6b3a')}
+  ['white','blue'].forEach(color=>{const center=ENT.find(e=>colorRole(e)===color&&isCenter(e));if(!center||center.solved)return;const p=KEY_PROGRESS[color];setEntranceIcon(center,p.unlocked?'OPEN':'LOCK',color==='white'?'#fff6e6':'#d7f5ff',color==='white'?'#13235f':'#164d77',p.unlocked?'CENTRE':`${p.pieces} OF 4`)});
+  const green=ENT.find(e=>e.role==='green'&&isCenter(e));if(green&&!green.solved){const n=Number(KEY_PROGRESS.white.green)+Number(KEY_PROGRESS.blue.green);setEntranceIcon(green,'LOCK','#d9f6e5','#1b6b3a',`${n} OF 5`)}
 }
 function awardKeyPiece(color){const p=KEY_PROGRESS[color];if(!p||p.pieces>=4)return;const before=p.pieces;p.pieces++;p.unlocked=p.pieces>=4;refreshProgressIcons();toast(p.unlocked?`${color.toUpperCase()} KEY COMPLETE\nThe centre ${color} entrance is unlocked`:`${color.toUpperCase()} KEY PIECE ${p.pieces} / 4\n${3-before} piece${3-before===1?'':'s'} remain`)}
 function awardGreenFragment(color){const p=KEY_PROGRESS[color];if(!p||p.green)return;p.green=true;refreshProgressIcons();toast(`${color.toUpperCase()} CENTRE REWARD\nA fragment of the green key was found`)}
 const entAt=st=>ENT.find(e=>e.st===st&&!e.solved&&!e.cooldown);
 const hasItem=id=>inv.some(x=>x.id===id);
 function nextGoal(){
-  if(mazePickup)return mazePickup.st;
-  if(activeWhite&&activeWhite.state==='needs-number'){
-    const d=nextBlueDiscovery(activeWhite);if(d){const choices=ENT.filter(e=>(['sky','water'].includes(e.type)||d.source==='blue-pair'&&e.type==='blueHard')&&!e.solved&&!e.cooldown);const reachable=choices.find(e=>e.st===on||bfs(x=>x===e.st));return(reachable||choices[0]||activeWhite).st}
-  }
   if(activeWhite&&!activeWhite.solved)return activeWhite.st;
   return ENT.find(e=>e.role==='white'&&!e.solved)?.st||null
 }
-function nextBlueDiscovery(e){return(e&&e.discoveries&&e.discoveries.find(x=>!x.found&&(x.source==='blue'||x.source==='blue-pair')))||devBlueTarget}
-function activateNextMazePickup(e){if(!e||mazePickup)return;const d=e.discoveries&&e.discoveries.find(x=>!x.found&&x.source==='maze');if(!d)return;const candidates=stickers.filter(s=>s!==on&&!ENT.some(x=>x.st===s));const st=candidates.find(s=>bfs(x=>x===s));if(!st)return;mazePickup={owner:e,discovery:d,st};setGoal(st);toast(`A NUMBER HAS APPEARED ON THE OUTER MAZE\nFollow the gold marker`)}
 function refreshGoal(){if(where==='surface')setGoal(nextGoal())}
 function markSolved(e){e.solved=true;e.dot.clear();e.dot.userData={};const plate=new THREE.Mesh(new THREE.BoxGeometry(.17,.17,.03),new THREE.MeshStandardMaterial({color:0xffd166,emissive:0x6a4a00}));plate.position.z=.1;e.dot.add(plate);
   e.state='complete';leaveGlow=true;
@@ -668,25 +678,24 @@ const WHITE_LEVELS=[{
 }];
 const SOL6=WHITE_LEVELS[0].solution,PUZ6=WHITE_LEVELS[0].clues,FLOOR_ROUTE=WHITE_LEVELS[0].route;
 const cell6Pos=(r,c)=>V((c-2.5)*.5,RY+.1,(r-2.5)*.5);
-function initWhiteEntry(e){
-  if(e.level)return;e.level=++whiteVisitCount;e.def=WHITE_LEVELS[Math.min(e.level-1,WHITE_LEVELS.length-1)];
-  e.values=e.def.clues.map(row=>row.slice());e.discoveries=e.def.controlled.map((x,i)=>({...x,id:`${e.id}-discovery-${i}`,found:false,isNew:false}));e.sudokuSolved=false;e.traversalDone=false;e.fragments={leftU:false,rightU:false};e.state='needs-number'
+function initWhiteEntry(e,forcedLevel=0){
+  if(e.level)return;e.level=forcedLevel||e.devLevel||(isCenter(e)?5:Math.min(4,++whiteVisitCount));e.def=WHITE_LEVELS[e.level-1];
+  e.values=e.def.clues.map(row=>row.slice());e.discoveries=e.def.controlled.map((x,i)=>({...x,id:`${e.id}-discovery-${i}`}));e.unlockedValues=new Set();e.sudokuSolved=false;e.traversalDone=false;e.state='needs-number'
 }
 function controlledAt(e,r,c){return e.discoveries&&e.discoveries.find(x=>x.r===r&&x.c===c)}
-function bankCounts(e){const counts=[0,0,0,0,0,0,0];for(let r=0;r<6;r++)for(let c=0;c<6;c++)if(!e.def.clues[r][c])counts[e.def.solution[r][c]]++;(e.discoveries||[]).filter(x=>!x.found).forEach(x=>counts[x.value]--);for(let r=0;r<6;r++)for(let c=0;c<6;c++)if(!e.def.clues[r][c]&&e.values[r][c])counts[e.values[r][c]]--;return counts}
-function missingByValue(e,v){return(e.discoveries||[]).filter(x=>!x.found&&x.value===v).length}
-function discoverNumber(e,d,labelText='MAZE NUMBER FOUND'){if(!e||!d||d.found)return false;d.found=true;d.isNew=true;e.state=e.discoveries.every(x=>x.found)?'sudoku-ready':'needs-number';setEntranceIcon(e,String(d.value),'#c9f2d6','#1b6b3a');toast(`${labelText}\n${d.value} was added to White ${e.level}'s wall bank`);return true}
-function refreshSudokuBankWall(R=room){if(!R||R.kind!=='sudoku6'||!R.bankWall)return;const counts=bankCounts(R.ent);R.bankWall.forEach((m,i)=>{const v=i+1,missing=missingByValue(R.ent,v),text=missing?`${v}\n×${Math.max(0,counts[v])} ?`:`${v}\n×${Math.max(0,counts[v])}`;if(m.material.map)m.material.map.dispose();m.material.map=label(text,{bg:missing?'#25304e':'#e8f6f3',fg:missing?'#9ca7c7':'#13235f',size:115});m.material.needsUpdate=true})}
+function missingByValue(e,v){return(e.discoveries||[]).some(x=>x.value===v)&&!e.unlockedValues.has(v)}
+function hasInventoryNumber(v){return inv.some(x=>x.kind==='num'&&x.v===v)}
+function refreshSudokuBankWall(R=room){if(!R||R.kind!=='sudoku6'||!R.bankWall)return;R.bankWall.forEach((m,i)=>{const v=i+1,missing=missingByValue(R.ent,v);if(m.material.map)m.material.map.dispose();m.material.map=label(String(v),{bg:missing?'#353b4b':'#e8f6f3',fg:missing?'#7d8497':'#13235f',size:245});m.material.needsUpdate=true;m.material.color.set(missing?'#9499a8':'#ffffff')})}
 function paintSudokuCell(R,m,r,c){
   const value=R.values[r][c],given=R.def.clues[r][c]!==0,controlled=controlledAt(R.ent,r,c),selected=R.selected&&R.selected[0]===r&&R.selected[1]===c;
-  const hidden=controlled&&!controlled.found&&!value,bg=hidden?'#fff0b5':given?'#e9f4f1':'#fff6e6',fg=hidden?'#8b5a00':'#13235f',text=value?String(value):hidden?'?':'';
+  const hidden=controlled&&missingByValue(R.ent,controlled.value)&&!value,correct=value===R.def.solution[r][c],bg=hidden?'#d8d9df':given?'#e9f4f1':value?(correct?'#bfeecf':'#ffc2c2'):'#fff6e6',fg=given?'#13235f':hidden?'#777d8d':value?(correct?'#12602f':'#921f28'):'#13235f',text=value?String(value):hidden?'?':'';
   const old=m.material[2];if(old&&old.map)old.map.dispose();m.material[2]=new THREE.MeshStandardMaterial({map:label(text,{bg,fg,size:250}),emissive:selected?0x173b66:0x000000});
   m.userData.value=value;m.position.y=m.userData.baseY+(selected ? .05 : 0)
 }
 function refreshSudokuMeshes(R=room){if(!R||R.kind!=='sudoku6')return;R.cells.forEach(m=>paintSudokuCell(R,m,m.userData.r,m.userData.c))}
 function buildSudoku6(r,c,e){
   initWhiteEntry(e);
-  activeWhite=e;e.visited=true;if(!isCenter(e))setEntranceIcon(e,e.discoveries.every(x=>x.found)?'✓':`${e.discoveries.filter(x=>x.found).length}/${e.discoveries.length}`,'#fff0b5','#8b5a00');
+  activeWhite=e;e.visited=true;if(!isCenter(e))setEntranceIcon(e,`W${e.level}`,'#fff0b5','#8b5a00');
   const sh=shell(0,r,c,'#cfdde0','#f7f2e8');sh.floor.forEach(t=>t.visible=false);
   const cells=[];
   for(let i=0;i<6;i++)for(let j=0;j<6;j++){
@@ -700,7 +709,7 @@ function buildSudoku6(r,c,e){
   const glow=new THREE.PointLight(0xffd166,.1,4);glow.position.set(-.15,1,0);door.add(glow);
   const reward=new THREE.Mesh(new THREE.OctahedronGeometry(.16),std('#ffd166',{emissive:0x6a4a00}));reward.position.set(-.35,1,0);reward.visible=false;door.add(reward);
   const ruleSign=sign(`WHITE ${e.level} · SOLVE 6 × 6`);
-  const bankWall=[];for(let v=1;v<=6;v++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.42,.48),new THREE.MeshBasicMaterial());m.position.set((v-3.5)*.48,RY+1.42,-1.5*S+.1);roomG.add(m);bankWall.push(m)}
+  const bankWall=[];for(let v=1;v<=6;v++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.42,.48),new THREE.MeshBasicMaterial());m.position.set((v-3.5)*.48,RY+1.42,-1.5*S+.1);m.userData.bankValue=v;roomG.add(m);bankWall.push(m)}
   const R={kind:'sudoku6',phase:e.solved?'complete':e.sudokuSolved?'floor':'puzzle',sh,cells,entryPad,door,doorSlab:slab,doorGlow:glow,reward,ruleSign,bankWall,def:e.def,values:e.values,selected:null,pairFirst:null,current:null,confirmed:null,route:e.def.route,done:e.solved,hits:[],ent:e};refreshSudokuMeshes(R);refreshSudokuBankWall(R);
   if(e.sudokuSolved&&!e.solved)restoreSudokuFloor(R);return R
 }
@@ -708,11 +717,13 @@ function restoreSudokuFloor(R){R.phase='floor';R.cells.forEach(m=>{m.position.y=
 function showSudokuUI(){
   const ui=$('sudokuUI');if(!room||room.kind!=='sudoku6'||room.phase!=='puzzle'){ui.style.display='none';return}
   ui.style.display='block';refreshSudokuMeshes();
-  const nums=$('sudokuNums'),counts=bankCounts(room.ent);nums.innerHTML='';for(let v=1;v<=6;v++){const b=document.createElement('button'),missing=missingByValue(room.ent,v);b.innerHTML=`${v}<small>×${Math.max(0,counts[v])}${missing?' · ?':''}</small>`;b.className=(missing?'missing ':'')+(room.ent.discoveries.some(x=>x.value===v&&x.isNew)?'new':'');b.disabled=!room.selected||counts[v]<=0;b.onclick=()=>inputSudoku(v);nums.appendChild(b)}
-  refreshSudokuBankWall();$('sudokuNote').textContent=room.selected?'Choose one available number tile. Select a filled tile again to return it.':room.ent.discoveries.some(x=>!x.found)?'Some wall-bank tiles are still undiscovered. You can fill every other blank now.':'Select any blank tile, then choose from the wall bank.'
+  const nums=$('sudokuNums');nums.innerHTML='';for(let v=1;v<=6;v++){const b=document.createElement('button'),missing=missingByValue(room.ent,v);b.textContent=v;b.className=missing?'missing':'';b.disabled=missing&&!hasInventoryNumber(v);b.onclick=()=>wallNumberClick(v);nums.appendChild(b)}
+  refreshSudokuBankWall();$('sudokuNote').textContent=room.selected?'Choose a wall number. Correct entries turn green; wrong entries turn red.':room.ent.discoveries.some(x=>missingByValue(room.ent,x.value))?'Gray numbers require a matching numbered ball from your inventory.':'Select any blank tile, then choose a wall number.'
 }
-function selectSudokuCell(r,c){if(!room||room.kind!=='sudoku6'||room.phase!=='puzzle')return;if(room.def.clues[r][c])return toast('That clue is fixed');const controlled=controlledAt(room.ent,r,c);if(controlled&&!controlled.found)return toast('This tile has not been discovered yet');if(room.values[r][c]){room.values[r][c]=0;room.selected=null;toast('Tile returned to the wall bank')}else room.selected=[r,c];showSudokuUI()}
-function inputSudoku(v){if(!room||room.kind!=='sudoku6'||!room.selected||bankCounts(room.ent)[v]<=0)return;const[r,c]=room.selected;if(room.def.clues[r][c])return;room.values[r][c]=v;room.ent.discoveries.filter(x=>x.value===v).forEach(x=>x.isNew=false);room.selected=null;showSudokuUI();checkSudoku6()}
+function selectSudokuCell(r,c){if(!room||room.kind!=='sudoku6'||room.phase!=='puzzle')return;if(room.def.clues[r][c])return toast('That clue is fixed');if(room.values[r][c]){room.values[r][c]=0;room.selected=null;toast('Number removed')}else room.selected=[r,c];showSudokuUI()}
+function wallNumberClick(v){if(!room||room.kind!=='sudoku6'||room.phase!=='puzzle')return;if(missingByValue(room.ent,v))return hasInventoryNumber(v)?promptUnlockNumber(v):toast(`NUMBER ${v} IS UNAVAILABLE\nFind its white numbered ball on the cube or earn it in a blue room`);if(!room.selected)return toast('Select an empty Sudoku tile first');inputSudoku(v)}
+function inputSudoku(v){if(!room||room.kind!=='sudoku6'||!room.selected||missingByValue(room.ent,v))return;const[r,c]=room.selected;if(room.def.clues[r][c])return;room.values[r][c]=v;room.selected=null;showSudokuUI();checkSudoku6()}
+function promptUnlockNumber(v){const p=$('panel');p.innerHTML=`<h2>Add number ${v}?</h2><p>Use the white ${v} ball from your inventory to activate ${v} on White ${room.ent.level}'s wall.</p>`;const yes=document.createElement('button');yes.className='b go';yes.textContent=`Add ${v}`;yes.onclick=()=>{const item=inv.find(x=>x.kind==='num'&&x.v===v);if(!item)return;p.style.display='none';inv=inv.filter(x=>x!==item);room.ent.unlockedValues.add(v);room.ent.state=room.ent.discoveries.every(x=>room.ent.unlockedValues.has(x.value))?'sudoku-ready':'needs-number';refreshSudokuMeshes();showSudokuUI();hud();toast(`NUMBER ${v} ADDED\nIt is now available on this wall`)};const no=document.createElement('button');no.className='b';no.textContent='Not yet';no.style.marginLeft='8px';no.onclick=()=>p.style.display='none';p.append(yes,no);p.style.display='block'}
 function checkSudoku6(){
   if(room.values.some(row=>row.some(v=>!v)))return;
   const wrong=[];room.values.forEach((row,r)=>row.forEach((v,c)=>{if(v!==room.def.solution[r][c])wrong.push([r,c])}));
@@ -725,11 +736,11 @@ async function beginSudokuFloor(){
   if(room.ruleSign){room.ruleSign.material.map=signTex(`PAIR SUM = ${room.def.pairTotal}`);room.ruleSign.material.needsUpdate=true;room.ruleSign.position.set(1.5*S-.08,RY+2.05,0);room.ruleSign.rotation.y=-Math.PI/2}
   room.phase='floor';room.ent.state='traversal-ready';room.pairFirst=null;room.current=null;room.confirmed=room.entryPad.position.clone();room.tutorialPair=true;
   const[startR,startC]=room.route[0];room.cells[startR*6+startC].material[2].emissive.set(0x6a4a00);
-  player.position.copy(room.entryPad.position).setY(RY+.16);az=-90;el=48;camSnap();busy=false;toast('THE GRID BECOMES THE FLOOR\nStart on the glowing 2');hud()
+  const startValue=room.def.solution[startR][startC];player.position.copy(room.entryPad.position).setY(RY+.16);az=-90;el=48;camSnap();busy=false;toast(`THE GRID BECOMES THE FLOOR\nStart on the glowing ${startValue}`);hud()
 }
 async function walkSudokuFloor(r,c){
   if(busy||!room||room.kind!=='sudoku6'||room.phase!=='floor')return;const next=cell6Pos(r,c),cur=room.current;
-  if(room.tutorialPair&&!room.pairFirst){const[startR,startC]=room.route[0];if(r!==startR||c!==startC){toast('Start on the glowing 2 beside the entry');return}}
+  if(room.tutorialPair&&!room.pairFirst){const[startR,startC]=room.route[0];if(r!==startR||c!==startC){toast(`Start on the glowing ${room.def.solution[startR][startC]} beside the entry`);return}}
   if(cur){if(Math.abs(cur[0]-r)+Math.abs(cur[1]-c)!==1){toast('Move one tile at a time');return}}
   else if(c!==0||Math.abs(next.z-room.entryPad.position.z)>.3){toast('Begin on the tile beside the entry');return}
   const value=room.def.solution[r][c],from=player.position.clone();busy=true;await tween(.28,k=>player.position.lerpVectors(from,next.clone().setY(RY+.18),k));busy=false;
@@ -744,29 +755,36 @@ async function completeWhiteDoor(){
   const e=room.ent;e.traversalDone=true;busy=false;markSolved(e);if(isCenter(e))awardGreenFragment('white');else awardKeyPiece('white');hud()
 }
 function sudokuInstructions(){toast('SOLVE · TRAVERSE · UNLOCK\nUse each available wall tile once. Fill rows, columns and 2×3 regions with 1–6. Then cross the floor in adjacent pairs totalling 7.')}
-function sudokuHint(){if(!room||room.kind!=='sudoku6'||room.phase!=='puzzle')return;const e=room.ent,hidden=e.discoveries.find(x=>!x.found);if(hidden){const where=hidden.source==='maze'?'outer maze':'blue room';toast(`HINT\nOne required tile is still in the ${where}. The ? on the wall bank tracks it.`);return}const target=room.selected||(()=>{for(let r=0;r<6;r++)for(let c=0;c<6;c++)if(!room.def.clues[r][c]&&!room.values[r][c])return[r,c];return null})();if(!target)return toast('HINT\nThe board is full. Check any red tiles.');const[r,c]=target,step=(e.hintStep||0)%4;e.hintStep=step+1;const used=new Set([...room.values[r],...room.values.map(row=>row[c])]);const br=Math.floor(r/2)*2,bc=Math.floor(c/3)*3;for(let i=br;i<br+2;i++)for(let j=bc;j<bc+3;j++)used.add(room.values[i][j]);const cand=[1,2,3,4,5,6].filter(v=>!used.has(v));if(step===0)toast(`HINT 1 / 4\nInspect row ${r+1}, column ${c+1}, and its 2×3 region.`);else if(step===1)toast(`HINT 2 / 4\nFocus on row ${r+1}, column ${c+1}.`);else if(step===2)toast(`HINT 3 / 4\nPossible tiles: ${cand.join(', ')||'check earlier entries'}`);else toast(`HINT 4 / 4\nThis tile is ${room.def.solution[r][c]}.`)}
+function sudokuHint(){if(!room||room.kind!=='sudoku6'||room.phase!=='puzzle')return;const e=room.ent,hidden=e.discoveries.find(x=>missingByValue(e,x.value));if(hidden){toast(`HINT\nNumber ${hidden.value} is gray. Find its floating ball on an unused white/blue facelet or earn it from a blue room.`);return}const target=room.selected||(()=>{for(let r=0;r<6;r++)for(let c=0;c<6;c++)if(!room.def.clues[r][c]&&!room.values[r][c])return[r,c];return null})();if(!target)return toast('HINT\nThe board is full. Check any red tiles.');const[r,c]=target,step=(e.hintStep||0)%4;e.hintStep=step+1;const used=new Set([...room.values[r],...room.values.map(row=>row[c])]);const br=Math.floor(r/2)*2,bc=Math.floor(c/3)*3;for(let i=br;i<br+2;i++)for(let j=bc;j<bc+3;j++)used.add(room.values[i][j]);const cand=[1,2,3,4,5,6].filter(v=>!used.has(v));if(step===0)toast(`HINT 1 / 4\nInspect row ${r+1}, column ${c+1}, and its 2×3 region.`);else if(step===1)toast(`HINT 2 / 4\nFocus on row ${r+1}, column ${c+1}.`);else if(step===2)toast(`HINT 3 / 4\nPossible tiles: ${cand.join(', ')||'check earlier entries'}`);else toast(`HINT 4 / 4\nThis tile is ${room.def.solution[r][c]}.`)}
 async function qaWalkRoute(){if(!room||room.kind!=='sudoku6'||room.phase!=='floor')return;for(const[r,c]of room.route){await walkSudokuFloor(r,c);while(busy)await wait(.05)}}
 
 // ---------- blue face: grounded forced-perspective tutorial ----------
+function digitPoints(v){const D={
+  1:[[0,.75],[.18,.55],[.18,.2],[.18,-.2],[.18,-.62],[-.18,-.62],[.5,-.62]],
+  2:[[-.5,.5],[-.12,.75],[.35,.65],[.55,.32],[.35,0],[0,-.2],[-.42,-.55],[.05,-.65],[.52,-.65]],
+  3:[[-.48,.62],[-.05,.75],[.4,.62],[.52,.28],[.18,.02],[.5,-.18],[.42,-.52],[0,-.7],[-.48,-.55]],
+  4:[[-.42,.65],[-.45,.18],[-.12,-.02],[.22,-.02],[.48,-.02],[.3,.68],[.3,.28],[.3,-.35],[.3,-.68]],
+  5:[[.48,.68],[0,.7],[-.45,.65],[-.5,.2],[-.05,.12],[.4,.02],[.5,-.38],[.08,-.68],[-.45,-.55]],
+  6:[[.42,.62],[0,.75],[-.4,.48],[-.52,.02],[-.45,-.45],[-.05,-.68],[.4,-.5],[.48,-.1],[.05,.05],[-.4,-.05]]};return D[Number(v)]||D[3]}
 function buildBlueAlignment(r,c,e){
   const water=e.type==='water',sh=shell(0,r,c,water?'#164d77':'#162d68',water?'#2f8ec5':'#263f86');
   if(water){sh.base.position.y=RY-1.42;sh.floor.forEach(t=>{t.position.y=RY-1.28;t.material=std('#123b61',{roughness:.75})})}
-  const deep=e.type==='blueHard',discovery=nextBlueDiscovery(activeWhite),pair=discovery&&discovery.source==='blue-pair',targetValue=pair?(deep?'⊃':'⊂'):discovery?discovery.value:'◆';sign(deep?'DEEP BLUE · STAGE 2 · COMPLETE THE REWARD':`${water?'WATER':'SKY'} · FIND ${targetValue}`);
+  const deep=e.type==='blueHard',targetValue=e.reward?.value||3;sign(deep?`DEEP BLUE · STAGE 2 · FIND ${targetValue}`:`${water?'WATER':'SKY'} · FIND ${targetValue}`);
   const target=new THREE.Mesh(new THREE.PlaneGeometry(.8,.8),new THREE.MeshBasicMaterial({map:label(String(targetValue),{bg:'#fff6e6',fg:'#13235f',size:260})}));target.position.set(-1.15,RY+1.5,-1.5*S+.09);roomG.add(target);
   const solution=deep?{az:90,el:-48,r:0,c:0}:{az:0,el:water?62:-52,r:1,c:1},look=water?V(0,RY-.45,0):V(0,RY+3,0),distance=water?4.2:2.8;
   const er=solution.el*Math.PI/180,ea=solution.az*Math.PI/180,solutionCam=look.clone().add(V(Math.sin(ea)*Math.cos(er)*distance,Math.sin(er)*distance,Math.cos(ea)*Math.cos(er)*distance));
   const forward=look.clone().sub(solutionCam).normalize(),right=V(Math.cos(ea),0,-Math.sin(ea)),up=right.clone().cross(forward).normalize();
-  const glyph=deep?[[0,.75],[-.38,.38],[.38,.38],[-.7,0],[.7,0],[-.38,-.38],[.38,-.38],[0,-.75],[0,0]]:pair?[[-.55,.55],[-.55,.05],[-.4,-.45],[0,-.62],[.4,-.45],[.55,.05],[.55,.55]]:water?[[-.55,.65],[-.45,.2],[-.25,-.25],[0,-.62],[.25,-.25],[.45,.2],[.55,.65]]:[[0,.72],[-.2,.4],[.2,.4],[-.38,.05],[.38,.05],[-.58,-.55],[0,-.55],[.58,-.55]];
+  const glyph=digitPoints(targetValue);
   const stars=glyph.map(([x,y],i)=>{const dir=forward.clone().add(right.clone().multiplyScalar(x*.16)).add(up.clone().multiplyScalar(y*.16)).normalize(),p=solutionCam.clone().add(dir.multiplyScalar((water?3.8:1.4)+i*(water ? .18 : .17)));
     const m=new THREE.Mesh(water?new THREE.OctahedronGeometry(.09):new THREE.SphereGeometry(.075,12,8),std(water?'#63ddff':'#fff3b0',{emissive:water?0x1d7ca5:0x665010}));m.position.copy(p);roomG.add(m);return m});
   let waterPlane=null,ripple=null;if(water){waterPlane=new THREE.Mesh(new THREE.PlaneGeometry(3.45,3.45),new THREE.MeshStandardMaterial({color:0x318bc4,transparent:true,opacity:.34,roughness:.15,side:2,depthWrite:false}));waterPlane.rotation.x=-Math.PI/2;waterPlane.position.y=RY+.16;roomG.add(waterPlane);
     ripple=new THREE.Mesh(new THREE.RingGeometry(.24,.31,32),new THREE.MeshBasicMaterial({color:0xa7efff,transparent:true,opacity:.65,side:2,depthWrite:false}));ripple.rotation.x=-Math.PI/2;ripple.position.y=RY+.18;roomG.add(ripple)}
   const marker=new THREE.Mesh(new THREE.RingGeometry(.22,.3,24),ringM(0x5ff0e0));marker.rotation.x=-Math.PI/2;marker.position.copy(roomPos(solution.r,solution.c)).setY(RY+.14);roomG.add(marker);
-  return{kind:'blueAlign',variant:e.type,discovery,pair,sh,stars,marker,targetValue,solution,look,distance,waterPlane,ripple,alignedSince:0,done:false,hits:null}
+  return{kind:'blueAlign',variant:e.type,reward:e.reward,sh,stars,marker,targetValue,solution,look,distance,waterPlane,ripple,alignedSince:0,done:false,hits:null}
 }
 function buildWaterReveal(r,c,e){
   const sh=shell(0,r,c,e.type==='blueHard'?'#0d2a55':'#164d77',e.type==='blueHard'?'#1d4f8f':'#2f8ec5');sh.base.position.y=RY-1.42;sh.floor.forEach(t=>{t.position.y=RY-1.28;t.material=std('#123b61',{roughness:.75})});
-  const deep=e.type==='blueHard',discovery=nextBlueDiscovery(activeWhite),pair=discovery&&discovery.source==='blue-pair',targetValue=pair?(deep?'⊃':'⊂'):discovery?discovery.value:'◆',targetRoute=deep?[[2,1],[2,2],[1,2],[0,2],[0,1],[0,0],[1,0],[1,1]]:[[2,1],[2,0],[1,0],[0,0],[0,1],[0,2]],targetCells=new Set(targetRoute.map(x=>x.join(','))),found=new Set([targetRoute[0].join(',')]),nodes=[];sign(e.type==='blueHard'?'DEEP BLUE · STAGE 1 · WATER':'WATER · TRACE THE CURRENT');
+  const deep=e.type==='blueHard',targetValue=e.reward?.value||3,targetRoute=deep?[[2,1],[2,2],[1,2],[0,2],[0,1],[0,0],[1,0],[1,1]]:[[2,1],[2,0],[1,0],[0,0],[0,1],[0,2]],targetCells=new Set(targetRoute.map(x=>x.join(','))),found=new Set([targetRoute[0].join(',')]),nodes=[];sign(e.type==='blueHard'?'DEEP BLUE · STAGE 1 · WATER':`WATER · REVEAL ${targetValue}`);
   const target=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.25,.05),new THREE.MeshStandardMaterial({map:label(String(targetValue),{bg:'#102c49',fg:'#376c88',size:220}),roughness:.8}));target.position.set(0,RY+.9,-1.5*S+.1);roomG.add(target);
   for(let i=0;i<3;i++)for(let j=0;j<3;j++){const n=targetRoute.findIndex(x=>x[0]===i&&x[1]===j),color=n===0?0x65f0b4:n===targetRoute.length-1?0xffd166:0x183b5c,q=new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),new THREE.MeshBasicMaterial({color,transparent:true,opacity:n===0||n===targetRoute.length-1?1:.5}));q.position.set((j-1)*.36,RY+.9+(1-i)*.36,-1.5*S+.135);roomG.add(q)}
   for(let i=0;i<3;i++)for(let j=0;j<3;j++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.13),std('#225a80',{emissive:0x071b2b}));m.position.copy(roomPos(i,j)).setY(RY-.62);m.userData={r:i,c:j,target:targetCells.has(i+','+j)};roomG.add(m);nodes.push(m)}
@@ -774,7 +792,7 @@ function buildWaterReveal(r,c,e){
   const reveal=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:label(String(targetValue),{bg:'#123b61',fg:'#8feaff',size:260}),transparent:true,opacity:.9,side:2}));reveal.rotation.x=-Math.PI/2;reveal.position.set(0,RY-.48,0);reveal.visible=false;roomG.add(reveal);
   const waterPlane=new THREE.Mesh(new THREE.PlaneGeometry(3.45,3.45),new THREE.MeshStandardMaterial({color:0x318bc4,transparent:true,opacity:.3,roughness:.15,side:2,depthWrite:false}));waterPlane.rotation.x=-Math.PI/2;waterPlane.position.y=RY+.16;roomG.add(waterPlane);
   const ripple=new THREE.Mesh(new THREE.RingGeometry(.24,.31,32),new THREE.MeshBasicMaterial({color:0xa7efff,transparent:true,opacity:.65,side:2,depthWrite:false}));ripple.rotation.x=-Math.PI/2;ripple.position.y=RY+.18;roomG.add(ripple);
-  return{kind:'waterReveal',variant:'water',discovery,pair,sh,target,targetValue,targetRoute,targetCells,found,progress:1,nodes,reveal,waterPlane,ripple,done:false,hits:null}
+  return{kind:'waterReveal',variant:'water',reward:e.reward,sh,target,targetValue,targetRoute,targetCells,found,progress:1,nodes,reveal,waterPlane,ripple,done:false,hits:null}
 }
 async function stepBlueFloor(r,c){
   if(busy||!room||!['blueAlign','waterReveal'].includes(room.kind)||room.done)return;if(Math.abs(r-rr)+Math.abs(c-rc)!==1){toast('Move one tile at a time');return}
@@ -798,13 +816,13 @@ async function finishDeepBlue(){const R=room,e=R.ent;R.done=true;busy=true;const
   await tween(.7,k=>vis.forEach(s=>{s.scale.setScalar(1+Math.sin(k*Math.PI)*.8);s.material.emissiveIntensity=1+k*3}));
   if(R.kind==='waterReveal'){toast('STAGE 1 COMPLETE\nNow look up into the deep sky');await fade(1,.4);clearRoom();const pa=posOf(entry.a);room=buildBlueAlignment(pa.z+1,pa.x+1,e);room.ent=e;rr=2;rc=2;
     player.position.copy(roomPos(rr,rc));az=28;el=20;camSnap();await fade(0,.4);busy=false;hud();return}
-  const d=nextBlueDiscovery(activeWhite);if(d&&d.source==='blue-pair'){activeWhite.fragments.rightU=true;discoverNumber(activeWhite,d,'TWO U-SHAPES JOINED INTO 3')}busy=false;markSolved(e);awardGreenFragment('blue');toast('DEEP BLUE COMPLETE\nThe blue centre released a green-key fragment')}
+  inv=inv.filter(x=>!(x.kind==='fragment'&&x.part==='leftU'));giveItem(itemOf('num',e.reward?.value||3,`blue-${e.devIndex}`));busy=false;markSolved(e);awardGreenFragment('blue');toast(`DEEP BLUE COMPLETE\nNumber ${e.reward?.value||3} and a green-key fragment were recovered`)}
 
 async function finishBlueTutorial(){
   if(room&&room.ent&&room.ent.type==='blueHard'&&!room.done)return finishDeepBlue();
-  if(!room||!['blueAlign','waterReveal'].includes(room.kind)||room.done||!activeWhite)return;room.done=true;busy=true;const e=room.ent,d=nextBlueDiscovery(activeWhite),visuals=room.stars||room.nodes;
+  if(!room||!['blueAlign','waterReveal'].includes(room.kind)||room.done)return;room.done=true;busy=true;const e=room.ent,visuals=room.stars||room.nodes;
   await tween(.7,k=>visuals.forEach(s=>{s.scale.setScalar(1+Math.sin(k*Math.PI)*.8);s.material.emissiveIntensity=1+k*3}));
-  if(d&&d.source==='blue'){discoverNumber(activeWhite,d,`${e.type.toUpperCase()} NUMBER REVEALED`)}else if(d&&d.source==='blue-pair'){activeWhite.fragments.leftU=true;setEntranceIcon(activeWhite,'⊂ + ?','#d7f5ff','#164d77');toast('FIRST U-SHAPED HALF FOUND\nThe blue centre holds the matching half')}
+  if(e.reward?.kind==='fragment')giveItem({id:`blue-fragment-${e.devIndex}`,kind:'fragment',part:'leftU',glyph:'⊂',color:'#8feaff',name:'First U-shaped half of 3'});else giveItem(itemOf('num',e.reward?.value||3,`blue-${e.devIndex}`));
   busy=false;markSolved(e);awardKeyPiece('blue');setGoal(nextGoal());hud()
 }
 function buildGemDoor(r,c,e){const sh=shell(0,r,c,'#bfb4a6','#d8cfc2');const col=GEMC[e.item.v];
@@ -1026,10 +1044,8 @@ function ypDevSolve(){const R=room;if(!R||R.kind!=='yp'||R.done)return;ypWin('SO
 // ---------- entering / leaving ----------
 async function enterRoom(){const e=entAt(on);if(!e||busy)return;
   if(e.type==='todo'){toast(`This ${e.role} room is still being designed\nCome back later`);return}
-  const color=colorRole(e);if(isCenter(e)&&(color==='white'||color==='blue')&&!KEY_PROGRESS[color].unlocked){toast(`THE CENTRE ${color.toUpperCase()} ENTRANCE IS SEALED\nFind all 4 ${color} key pieces first`);return}
-  if(e.type==='sudoku6'&&activeWhite&&activeWhite!==e&&!activeWhite.solved){toast(`White ${activeWhite.level} is still active\nFollow its marked entrance`);setGoal(activeWhite.st);return}
-  if((['sky','water'].includes(e.type)||e.type==='blueHard')&&!nextBlueDiscovery(activeWhite)){toast('This blue room has no active number clue yet.\nContinue the current white Sudoku path.');return}
-  if(e.type==='blueHard'&&nextBlueDiscovery(activeWhite)?.source==='blue-pair'&&!activeWhite.fragments.leftU){toast('THE BLUE CENTRE NEEDS ITS MATCH\nFind the first U-shaped half in the final outer blue room');return}
+  const color=colorRole(e);if(!devBypass&&isCenter(e)&&(color==='white'||color==='blue')&&!KEY_PROGRESS[color].unlocked){toast(`THE CENTRE ${color.toUpperCase()} ENTRANCE IS SEALED\nFind all 4 ${color} key pieces first`);return}
+  if(!devBypass&&e.type==='blueHard'&&!inv.some(x=>x.kind==='fragment'&&x.part==='leftU')){toast('THE BLUE CENTRE NEEDS ITS MATCH\nFind the first U-shaped half in the final outer blue room');return}
   busy=true;act();setGoal(null);
   const f=frame(on);const p0=player.getWorldPosition(V(0,0,0));scene.attach(player);
   await tween(.9,k=>{player.position.copy(p0).add(f.N.clone().multiplyScalar(-k*k*1.4));if(k>.5)$('fade').style.opacity=(k-.5)/.5});
@@ -1042,11 +1058,11 @@ async function enterRoom(){const e=entAt(on);if(!e||busy)return;
   const intro={clock:'One numeral looks different…',sudoku:'An empty square…\nWhich number belongs here?',sudoku6:`White ${e.level}: select blank physical tiles\nand complete the 6×6 grid.`,sky:'Stand on the marker and change viewpoint.\nOnly the stars form the target.',water:'Begin on green and trace the faint wall symbol\nthrough the submerged markers to gold.',blueHard:'Deep blue, stage 1: trace the faint wall symbol\nthrough the water.',solar:'Turn the mirrors so sunlight\nreaches every crystal.',yellow:`Yellow ${(e.ypLevel??0)+1} · colour match`,pink:`Pink ${(e.ypLevel??0)+1} · shape puzzle`,lamps:'Step on the buttons\nto light all three lamps',
     stroke:'Draw the shape on the wall\nin one stroke',gemdoor:'This door is missing a gem',pedestal:'Something fits in this pedestal'}[e.type];
   toast(e.solo?intro+`\nReward: ${e.item.glyph} ${e.item.name}`:room.kind==='sudoku6'&&room.phase==='floor'?'SUDOKU RESTORED\nContinue the pair-sum traversal.':intro);
-  if(room.kind==='sudoku6'&&e.discoveries.some(x=>!x.found))setTimeout(()=>{if(where==='room'&&room.ent===e&&room.phase==='puzzle'){leaveGlow=true;toast('The wall bank contains ? tiles.\nReturn to the surface to discover them.');hud()}},2800)}
+  if(room.kind==='sudoku6'&&e.discoveries.some(x=>missingByValue(e,x.value)))setTimeout(()=>{if(where==='room'&&room.ent===e&&room.phase==='puzzle'){leaveGlow=true;toast('The wall bank contains gray numbers.\nFind their floating numbered balls or earn them in blue rooms.');hud()}},2800)}
 async function leaveRooms(){if(busy||where!=='room')return;busy=true;act();
   $('sudokuUI').style.display='none';
   const p0=player.position.clone();await Promise.all([tween(.6,k=>player.position.y=p0.y+k*k*3),fade(1,.6)]);
-  const leaving=room&&room.ent;clearRoom();where='surface';mode='explore';cube.visible=true;body.rotation.set(0,0,0);standOn(entry.st);faceCamTo(frame(entry.st).N);if(leaving===activeWhite&&!leaving.solved)activateNextMazePickup(leaving);refreshGoal();camSnap();await fade(0,.5);busy=false;leaveGlow=false;
+  clearRoom();where='surface';mode='explore';cube.visible=true;body.rotation.set(0,0,0);standOn(entry.st);faceCamTo(frame(entry.st).N);refreshGoal();camSnap();await fade(0,.5);busy=false;leaveGlow=false;
   if(goal)toast(goal===on?'Press Enter to go back in':'Follow the glowing tile');hud()}
 
 // ---------- in-room actions ----------
@@ -1073,7 +1089,7 @@ function paintTile(st){if(st.ex.length===4){toast('That tile is already a crossr
   const s0=st.spin.scale.clone();tween(.4,k=>st.spin.scale.setScalar(1+Math.sin(k*Math.PI)*.15)).then(()=>st.spin.scale.copy(s0));toast('✏️ Crossroad drawn!');hud();afterChange()}
 async function useItem(item){act();if(busy)return;if(item.power)return usePower(item);
   if(where==='room'&&room.kind==='sudoku6'&&room.phase==='puzzle'){
-    toast('Sudoku number tiles are now managed on the wall bank.\nSelect a board tile, then its wall number.');return
+    if(item.kind==='num'&&missingByValue(room.ent,item.v))return promptUnlockNumber(item.v);toast(item.kind==='num'?`Number ${item.v} is not required by this wall.`:'This fragment belongs to the locked blue centre.');return
   }
   if(where!=='room'||!room.slot||room.done){toast(`${item.glyph} ${item.name}\nUse it inside a room that needs it`);return}
   const e=room.ent;
@@ -1121,7 +1137,7 @@ ren.domElement.addEventListener('pointermove',e=>{if(!drag)return;const d=drag;i
 ren.domElement.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d)return;clearTimeout(d.timer);if(d.moved&&where==='room'&&room&&room.kind==='blueAlign')checkBlueAlignment();if(d.moved||d.held||busy||turning)return;
   if(where==='surface'&&d.st){painting?paintTile(d.st):mode==='puzzle'?spinTile(d.st):walkTo(d.st)}
   else if(where==='room'){
-    if(room.kind==='sudoku6'&&room.phase==='puzzle'){const h=pick(e,room.cells);if(h){const d=h.object.userData;selectSudokuCell(d.r,d.c)}}
+    if(room.kind==='sudoku6'&&room.phase==='puzzle'){const h=pick(e,[...room.cells,...room.bankWall]);if(h){const d=h.object.userData;d.bankValue?wallNumberClick(d.bankValue):selectSudokuCell(d.r,d.c)}}
     else if(room.kind==='sudoku6'&&room.phase==='floor'){const h=pick(e,room.cells);if(h){const d=h.object.userData;walkSudokuFloor(d.r,d.c)}}
     else if(room.kind==='solar'){const h=pick(e,[...room.mirrorHits,...room.sh.floor]);if(h)solarTap(h.object)}
     else if(room.kind==='yp'){const h=pick(e,[...room.objs,...room.sh.floor]);if(h)ypTap(h.object)}
@@ -1137,36 +1153,33 @@ function toggleMode(){if(where!=='surface'||busy)return;painting=false;mode=mode
 function scramble(n=20){let last=-1;for(let i=0;i<n;i++){let a;do a=Math.floor(Math.random()*3);while(a===last);last=a;turn(AX[a],Math.floor(Math.random()*3)-1,Math.random()<.5?1:-1,0)}}
 function autoSolve(){if(turning||busy||!log.length)return;solving=true;act();const h=log.splice(0);h.reverse().forEach(m=>turn(m.axis,m.idx,-m.dir,.07))}
 function devSolveBlue(){if(!room||room.done)return;if(room.kind==='waterReveal'){room.targetRoute.slice(room.progress).forEach(([r,c])=>{rr=r;rc=c;checkWaterReveal()});player.position.copy(roomPos(rr,rc)).setY(RY+.18);return}if(room.kind==='blueAlign'){rr=room.solution.r;rc=room.solution.c;player.position.copy(roomPos(rr,rc)).setY(RY+.12);az=room.solution.az;el=room.solution.el;camSnap();room.alignedSince=performance.now()-500;checkBlueAlignment()}}
-async function devOpen(kind){
+async function devOpenEntry(spec){
   if(!['127.0.0.1','localhost'].includes(location.hostname)||busy)return;
   if(where==='room')await leaveRooms();
   if(where!=='surface'||busy)return;
-  const white=ENT.find(e=>e.role==='white'&&!e.solved)||ENT.find(e=>e.role==='white');initWhiteEntry(white);activeWhite=white;
-  let e=white;if(['solar','yellow','pink'].includes(kind)){e=ENT.find(x=>x.type===kind&&!x.solved);if(!e)return;standOn(e.st);faceCamTo(frame(e.st).N);camSnap();arrived=true;mode='explore';await enterRoom();return}
-  if(kind==='sky'||kind==='water'){e=ENT.find(x=>x.type===kind&&!x.solved)||ENT.find(x=>x.type===kind);blueTutorialDone=false;e.cooldown=false;if(!nextBlueDiscovery(activeWhite))devBlueTarget={value:3,source:'blue',found:false,dev:true}}
-  if(!e)return;standOn(e.st);faceCamTo(frame(e.st).N);camSnap();arrived=true;mode='explore';await enterRoom();
-  if(kind==='floor'&&room&&room.kind==='sudoku6'){white.externalInserted=true;white.values=white.def.solution.map(row=>row.slice());room.values=white.values;refreshSudokuMeshes();await beginSudokuFloor()}
+  const[color,n0]=spec.split('-'),n=Number(n0),e=ENT.find(x=>colorRole(x)===color&&x.devIndex===n);if(!e)return;
+  if(color==='white'){e.devLevel=n;initWhiteEntry(e,n)}e.solved=false;e.cooldown=false;standOn(e.st);faceCamTo(frame(e.st).N);camSnap();arrived=true;mode='explore';devBypass=true;await enterRoom();devBypass=false
 }
-if(['127.0.0.1','localhost'].includes(location.hostname)){const q=$('demoQuick');q.style.display='flex';q.querySelectorAll('button').forEach(b=>b.onclick=()=>devOpen(b.dataset.room))}
+async function devSolveCurrent(){if(!room||room.done)return;if(room.kind==='sudoku6'){if(room.phase==='puzzle'){room.ent.discoveries.forEach(x=>room.ent.unlockedValues.add(x.value));room.values=room.def.solution.map(row=>row.slice());room.ent.values=room.values;refreshSudokuMeshes();showSudokuUI();checkSudoku6()}else if(room.phase==='floor')await qaWalkRoute();return}if(['blueAlign','waterReveal'].includes(room.kind))return devSolveBlue();if(room.kind==='solar')return solarDevSolve();if(room.kind==='yp')return ypDevSolve();toast('No instant solve is registered for this room yet')}
+if(['127.0.0.1','localhost'].includes(location.hostname)){const q=$('demoQuick');q.style.display='flex';q.querySelectorAll('[data-entry]').forEach(b=>b.onclick=()=>devOpenEntry(b.dataset.entry));q.querySelector('[data-action="solve"]').onclick=devSolveCurrent}
 function hud(){let help='',stat='';const bb='style="display:inline;font-size:inherit"';const gl=(goal&&where==='surface'?'<br><span style="color:#ffd166">★ Walk to the glowing tile.</span>':'')+(painting?'<br><span style="color:#ff8a7a">✏️ Tap a tile to draw a crossroad.</span>':'');
   if(where==='surface'){help=mode==='puzzle'?`<b style="color:#f2a33a">ROTATE THE CUBE</b><i><b ${bb}>Swipe</b> a tile to turn its row.<br><b ${bb}>Tap</b> a tile to rotate that path.</i>`
       :`<b style="color:#7fe0a8">WALK THE SURFACE</b><i><b ${bb}>Arrow keys</b> or <b ${bb}>tap</b> a connected tile to move.<br>⚪ pit = entrance · ◼ gold = solved.</i>`;
     stat=`FACES <span style="color:#1fd6e0">${facesDone} / 6</span>`}
   else if(where==='room'){const c=entry.a,e=room.ent,nm=`<b style="color:#ffe27a">${NAMES[e.type].toUpperCase()} · ${layerName(c)} ${typeOf(c).toUpperCase()}</b>`;
-    const tip={clock:'Tap the numeral that doesn\'t belong.',sudoku:'Work out the missing number, then tap it in your bag.',sudoku6:room.phase==='floor'?(room.tutorialPair?'Start on the glowing 2, then step onto its adjacent 5.':'Cross the grid in two-step pairs totalling 7.'):room.phase==='complete'?'Door reached. This entrance is complete.':'Select blanks on the physical board. Return to the surface for locked values.',sky:'Your position changes the viewpoint; only the stars form the target.',water:'Start on green. Trace the faint wall symbol through the submerged markers to gold. A wrong step resets it.',blueHard:room.kind==='waterReveal'?'Stage 1: trace the faint wall symbol from green to gold.':'Stage 2: stand on the corner marker and look up until the stars form the matching half.',solar:room.kind==='solar'?solarTip():'',yellow:ypTip(),pink:ypTip(),lamps:'Tap the floor to walk. Light all three lamps.',stroke:'Tap a tile next to you. Draw the wall\'s shape in one stroke.',gemdoor:'Tap the matching gem in your bag.',pedestal:'Tap the matching shape in your bag.'}[e.type];
+    const tip={clock:'Tap the numeral that doesn\'t belong.',sudoku:'Work out the missing number, then tap it in your bag.',sudoku6:room.phase==='floor'?(room.tutorialPair?`Press D or Right to enter on the glowing ${room.def.solution[room.route[0][0]][room.route[0][1]]}, then use WASD/arrows.`:'Use WASD or arrow keys to cross in adjacent pairs totalling 7.'):room.phase==='complete'?'Door reached. This entrance is complete.':'Select blanks and use any active wall number. Gray numbers require matching inventory balls.',sky:'Move and look until the stars align into the displayed number.',water:'Start on green. Trace the faint wall number through the submerged markers to gold. A wrong step resets it.',blueHard:room.kind==='waterReveal'?'Stage 1: trace the faint wall number from green to gold.':'Stage 2: align the stars into the displayed number.',solar:room.kind==='solar'?solarTip():'',yellow:ypTip(),pink:ypTip(),lamps:'Tap the floor to walk. Light all three lamps.',stroke:'Tap a tile next to you. Draw the wall\'s shape in one stroke.',gemdoor:'Tap the matching gem in your bag.',pedestal:'Tap the matching shape in your bag.'}[e.type];
     help=nm+`<i>${room.done?'Solved ✓ — return to the surface.':tip}</i>`;stat='INSIDE THE CUBE'}
   else if(false){const c=entry.a;help=room.kind==='sudoku'?`<b style="color:#ffe27a">SUDOKU ROOM · ${layerName(c)} ${typeOf(c).toUpperCase()}</b><i>${room.done?'Solved!':'Tap the empty square.'}</i>`:`<b style="color:#9fd0ff">CLOCK ROOM · ${layerName(c)} ${typeOf(c).toUpperCase()}</b><i>${room.done?'You took the 3.':'Tap the number that doesn\'t belong.'}</i>`;stat='INSIDE THE CUBE'}
   else if(where==='room'){const c=room.kind==='A'?entry.a:entry.b;help=room.kind==='A'?`<b style="color:#ffe27a">${layerName(c)} LAYER · ${typeOf(c).toUpperCase()}</b><i>Arrow keys or tap the floor to walk. Light all three lamps.</i>`
       :`<b style="color:#9fd0ff">${layerName(c)} LAYER · ${typeOf(c).toUpperCase()}</b><i>Arrow keys or tap a tile next to you. Stepped tiles turn black. Draw the wall's shape in one stroke.</i>`;stat='INSIDE THE CUBE'}
   else{help='<b style="color:#ff9c7a">THE CORE</b><i>The hidden 27th room.</i>';stat='CORE'}
   const localDev=['127.0.0.1','localhost'].includes(location.hostname);
-  const quick=localDev&&where==='surface'?'<br><span style="font-size:10px;color:#8a86a8">test: <a href="#" id="devwhite">white</a> · <a href="#" id="devsky">sky</a> · <a href="#" id="devwater">water</a> · <a href="#" id="devfloor">floor</a> · <a href="#" id="devsolar">solar</a></span>':'';
+  const quick='';
   const devLinks=(!localDev?'':where==='surface'&&mode==='puzzle'?'<br><a href="#" id="dbg" style="color:#8a86a8;font-size:10px">dev: auto-solve</a>':where==='surface'&&goal?'<br><a href="#" id="dbggoal" style="color:#8a86a8;font-size:10px">dev: go to goal</a>':where==='room'&&['blueAlign','waterReveal'].includes(room.kind)&&!room.done?`<br><a href="#" id="dbgalign" style="color:#8a86a8;font-size:10px">dev: ${room.kind==='waterReveal'?'reveal targets':'align viewpoint'}</a>`:where==='room'&&room.kind==='sudoku6'&&room.phase==='puzzle'?'<br><a href="#" id="dbgfill" style="color:#8a86a8;font-size:10px">dev: discover + fill Sudoku</a>':where==='room'&&room.kind==='sudoku6'&&room.phase==='floor'?'<br><a href="#" id="dbgroute" style="color:#8a86a8;font-size:10px">dev: walk valid route</a>':'')+quick;
   $('help').innerHTML=help+gl;$('stat').innerHTML=stat+`<br>ENTRANCES <span style="color:#f2c14e">${ENT.filter(x=>x.solved).length} / ${ENT.length}</span>`+devLinks+(localDev&&where==='room'&&room&&room.kind==='solar'&&!room.done?'<br><a href="#" id="dbgsolar" style="color:#8a86a8;font-size:10px">dev: solve mirrors</a>':'')+(localDev&&where==='room'&&room&&room.kind==='yp'&&!room.done?'<br><a href="#" id="dbgyp" style="color:#8a86a8;font-size:10px">dev: solve room</a>':'');
   const dbgyp=$('dbgyp');if(dbgyp)dbgyp.onclick=ev=>{ev.preventDefault();ypDevSolve()};
   const dbgsolar=$('dbgsolar');if(dbgsolar)dbgsolar.onclick=ev=>{ev.preventDefault();solarDevSolve()};
-  const dbg=$('dbg');if(dbg)dbg.onclick=ev=>{ev.preventDefault();myTurns.length=0;autoSolve()};const dbggoal=$('dbggoal');if(dbggoal)dbggoal.onclick=ev=>{ev.preventDefault();if(goal){standOn(goal);faceCamTo(frame(goal).N);camSnap();arrivedSurface()}};const dbgalign=$('dbgalign');if(dbgalign)dbgalign.onclick=ev=>{ev.preventDefault();devSolveBlue()};const dbgfill=$('dbgfill');if(dbgfill)dbgfill.onclick=ev=>{ev.preventDefault();room.ent.discoveries.forEach(x=>x.found=true);room.ent.state='sudoku-ready';room.values=room.def.solution.map(row=>row.slice());room.ent.values=room.values;refreshSudokuMeshes();showSudokuUI();checkSudoku6()};const dbgroute=$('dbgroute');if(dbgroute)dbgroute.onclick=ev=>{ev.preventDefault();qaWalkRoute()};
-  [['devwhite','white'],['devsky','sky'],['devwater','water'],['devfloor','floor'],['devsolar','solar']].forEach(([id,kind])=>{const a=$(id);if(a)a.onclick=ev=>{ev.preventDefault();devOpen(kind)}});
+  const dbg=$('dbg');if(dbg)dbg.onclick=ev=>{ev.preventDefault();myTurns.length=0;autoSolve()};const dbggoal=$('dbggoal');if(dbggoal)dbggoal.onclick=ev=>{ev.preventDefault();if(goal){standOn(goal);faceCamTo(frame(goal).N);camSnap();arrivedSurface()}};const dbgalign=$('dbgalign');if(dbgalign)dbgalign.onclick=ev=>{ev.preventDefault();devSolveBlue()};const dbgfill=$('dbgfill');if(dbgfill)dbgfill.onclick=ev=>{ev.preventDefault();room.ent.discoveries.forEach(x=>room.ent.unlockedValues.add(x.value));room.ent.state='sudoku-ready';room.values=room.def.solution.map(row=>row.slice());room.ent.values=room.values;refreshSudokuMeshes();showSudokuUI();checkSudoku6()};const dbgroute=$('dbgroute');if(dbgroute)dbgroute.onclick=ev=>{ev.preventDefault();qaWalkRoute()};
   const here=where==='core'?'1,1,1':where==='room'?keyOf(entry.a):null;let m='';
   ['TOP','MID','BOT'].forEach((nm,L)=>{m+=`<div class="lay">${nm}<div class="g">`;for(let r=0;r<3;r++)for(let c=0;c<3;c++){const k=L+','+r+','+c;
       m+=`<span class="${[solvedAt(k)?'done':'',here===k?'here':'',k==='1,1,1'?'core':''].join(' ')}"></span>`}m+='</div></div>'});$('map').innerHTML=m;
@@ -1180,17 +1193,19 @@ function hud(){let help='',stat='';const bb='style="display:inline;font-size:inh
     else if(mode==='puzzle'){B('↶',undoTurn,'',(myTurns.length?'':'dim ')+'sq').title='Undo';B('◀',()=>{az+=90;act()},'','sq');B('▶',()=>{az-=90;act()},'','sq')}}
   else if(where==='room'){if(room.kind==='sudoku6'&&room.phase==='puzzle'){B('Instructions',sudokuInstructions,'sudinst');B('Hint',sudokuHint,'sudhint')}if((room.kind==='A'||room.kind==='B')&&!room.done)B('⟲ Reset',resetRoom);if(room.kind==='solar'&&!room.done){B('⟳ Rotate mirror (R)',solarRotate,'solrot');B('⟲ Reset',solarReset)}if(room.kind==='yp'&&!room.done){if(room.g==='shadow'){B('↻ Turn',()=>ypTurn('turn'),'ypturn');B('⤾ Tip',()=>ypTurn('tip'),'yptip')}B('⟲ Reset',ypReset,'ypreset')}B('Return to surface',leaveRooms,'leaveb',leaveGlow?'go3 pulse':'')}
   if(where==='surface'&&ENT.length&&ENT.every(x=>x.solved))B('◉ Enter the Core',()=>{busy=true;fade(1,.5).then(()=>{cube.visible=false;scene.attach(player);body.rotation.set(-Math.PI/2,0,0);toCore()})},'coreb','go3 pulse');
-  const g=$('gest');g.textContent=where==='surface'?(painting?'Tap any tile to draw a crossroad':mode==='puzzle'?'Rotate cube: swipe row · tap path · undo available':'Walk: tap connected tile or use arrow keys · drag to look'):where==='room'?(room.hits?'Tap things in the room · Tap a bag item to use it':'Move with arrows or tap · drag to look · Return to surface exits'):'';
+  const g=$('gest');g.textContent=where==='surface'?(painting?'Tap any tile to draw a crossroad':mode==='puzzle'?'Rotate cube: swipe row · tap path · undo available':'Walk: tap connected tile or use arrow keys · drag to look'):where==='room'&&room.kind==='sudoku6'&&room.phase==='floor'?'Traverse: WASD / arrow keys · tap also works · Return to surface preserves progress':where==='room'?(room.hits?'Tap things in the room · Tap a bag item to use it':'Move with WASD/arrows or tap · drag to look · Return to surface exits'):'';
   // bag
-  const iv=$('inv');iv.innerHTML=inv.length?'<div class="ttl">BAG</div>':'<div class="ttl">BAG · empty</div>';
-  inv.forEach(it=>{const d=document.createElement('button');d.className='chip';d.dataset.id=it.id;d.title=it.name;d.innerHTML=`<span style="color:${it.color}">${it.glyph}</span>`;d.onclick=()=>useItem(it);iv.appendChild(d)})}
+  const iv=$('inv');iv.innerHTML='<div class="ttl">INVENTORY</div><div class="invsection">KEYS</div>';
+  ['white','blue'].forEach(color=>{const p=KEY_PROGRESS[color],d=document.createElement('div');d.className='keymini';d.innerHTML=`${color.toUpperCase()} ${[0,1,2,3].map(i=>`<i class="${i<p.pieces?'on':''}"></i>`).join('')}`;iv.appendChild(d)});
+  if(inv.length){const t=document.createElement('div');t.className='invsection';t.textContent='COLLECTED ITEMS';iv.appendChild(t)}else{const t=document.createElement('div');t.className='invsection';t.textContent='NO COLLECTED ITEMS';iv.appendChild(t)}
+  inv.forEach(it=>{const d=document.createElement('button');d.className='chip'+(it.kind==='num'?' numchip':'');d.dataset.id=it.id;d.title=it.name;d.innerHTML=`<span style="color:${it.kind==='num'?'#111':it.color}">${it.glyph}</span>`;d.onclick=()=>useItem(it);iv.appendChild(d)})}
 function toast(s){const el=$('toast');el.innerHTML=s.replace(/\n/g,'<br><span style="font-size:16px;font-weight:600">');el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity=0,2000)}
 
 // ================= loop =================
 const clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,now=performance.now();if(window.CHAR){CHAR.item.visible=inv.length>0;CHAR.g.position.y=Math.abs(Math.sin(t*2.2))*.012}
   stickers.forEach(s=>{if(s.black)s.cover.material.emissive.setRGB(.22+.18*Math.sin(t*4),.06+.05*Math.sin(t*4),0)});
-  halo.position.z=.5+Math.sin(t*3)*.03;ENT.forEach((e,i)=>{if(!e.solved&&e.dot.userData.glow)e.dot.userData.glow.material.opacity=.18+.14*Math.sin(t*2+i)});if(beacon.visible){beacon.userData.fr.material.opacity=.6+.4*Math.sin(t*4);beacon.userData.col.material.opacity=.2+.15*Math.sin(t*4)}
+  halo.position.z=.5+Math.sin(t*3)*.03;ENT.forEach((e,i)=>{if(!e.solved&&e.dot.userData.glow)e.dot.userData.glow.material.opacity=.18+.14*Math.sin(t*2+i);const icon=e.dot.userData.icon;if(icon&&icon.visible&&icon.parent){const q=new THREE.Quaternion();icon.parent.getWorldQuaternion(q);icon.quaternion.copy(cam.quaternion).premultiply(q.invert())}});NUMBER_ORBS.forEach((o,i)=>o.g.position.z=o.g.userData.baseZ+Math.sin(t*2.4+i)*.035);if(beacon.visible){beacon.userData.fr.material.opacity=.6+.4*Math.sin(t*4);beacon.userData.col.material.opacity=.2+.15*Math.sin(t*4)}
   
   hintM.material.opacity=hintUntil>now?.55+.35*Math.sin(t*6):Math.max(0,hintM.material.opacity-dt*2);
   if(room&&room.sh){const cd=V(cam.position.x,0,cam.position.z).normalize();room.sh.walls.forEach(w=>{const vis=w.userData.n.dot(cd)<.35;w.visible=vis;if(w.userData.win){w.userData.win.visible=vis;w.userData.fr.visible=vis}})}
