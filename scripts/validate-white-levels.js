@@ -1,7 +1,7 @@
 // Checks every white Sudoku level in index.html: valid 6x6 solution (2x3 boxes),
 // clues agree with it, exactly one solution once all exploration numbers are restored,
 // and the authored floor route walks from the entry (row 3, col 1) to the door
-// in adjacent pairs that add up to pairTotal.
+// in adjacent groups that add up to targetSum.
 // Run: node scripts/validate-white-levels.js
 const fs = require("fs");
 const path = require("path");
@@ -67,14 +67,19 @@ levels.forEach((L, i) => {
   assert(countSolutions(withCtrl) === 1, `${name}: puzzle does not have exactly one solution`);
   const route = L.route;
   assert(route[0][0] === 2 && route[0][1] === 0, `${name}: route must start beside the entry`);
-  assert(route.length % 2 === 0 && route[route.length - 1][1] === 5, `${name}: route must end at the door column in a full pair`);
+  assert([2, 3].includes(L.groupSize), `${name}: unsupported group size ${L.groupSize}`);
+  assert(route.length % L.groupSize === 0 && route[route.length - 1][1] === 5, `${name}: route must end at the door column in a full group`);
   route.forEach((p, k) => {
     if (k) assert(Math.abs(p[0] - route[k - 1][0]) + Math.abs(p[1] - route[k - 1][1]) === 1, `${name}: route step ${k} is not adjacent`);
-    if (k % 2) assert(L.solution[route[k - 1][0]][route[k - 1][1]] + L.solution[p[0]][p[1]] === L.pairTotal, `${name}: pair ${k} does not total ${L.pairTotal}`);
+    if ((k + 1) % L.groupSize === 0) {
+      const group = route.slice(k + 1 - L.groupSize, k + 1);
+      const sum = group.reduce((n, [r, c]) => n + L.solution[r][c], 0);
+      assert(sum === L.targetSum, `${name}: group ending at step ${k} totals ${sum}, not ${L.targetSum}`);
+    }
   });
   const blanks = L.clues.flat().filter((v) => !v).length - L.controlled.length;
   assert(blanks === expectedOrdinary[i], `${name}: expected ${expectedOrdinary[i]} ordinary blanks, found ${blanks}`);
   const sources = L.controlled.reduce((a, x) => ({ ...a, [x.source]: (a[x.source] || 0) + 1 }), {});
-  console.log(`✓ ${name}: ${blanks} ordinary blank(s) + ${L.controlled.length} exploration number(s) ${JSON.stringify(sources)}, route ${route.length} tiles`);
+  console.log(`✓ ${name}: ${blanks} ordinary blank(s) + ${L.controlled.length} exploration number(s) ${JSON.stringify(sources)}, route ${route.length} tiles, ${L.groupSize}→${L.targetSum}`);
 });
 console.log(`All ${levels.length} white levels valid.`);

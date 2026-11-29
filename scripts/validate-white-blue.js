@@ -24,7 +24,7 @@ assert(!html.includes("nextBlueDiscovery(activeWhite)"), "Blue rooms are still t
 
 const requiredNumbers = levels.flatMap((level) => level.controlled.map((slot) => slot.value)).sort();
 const mazeNumbers = levels.flatMap((level) => level.controlled.filter((slot) => slot.source === "maze").map((slot) => slot.value));
-const fixedBlueNumbers = [2, 5, 4, 3];
+const fixedBlueNumbers = [2, 5, 1, 3];
 assert([...mazeNumbers, ...fixedBlueNumbers].sort().join(",") === requiredNumbers.join(","), "Collectible number supply does not match all gray Sudoku requirements");
 
 const waterRoute = [[2, 1], [2, 0], [1, 0], [0, 0], [0, 1], [0, 2]];
