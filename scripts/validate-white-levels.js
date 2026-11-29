@@ -1,5 +1,5 @@
 // Checks every white Sudoku level in index.html: valid 6x6 solution (2x3 boxes),
-// clues agree with it, exactly one solution once the blue-room number is restored,
+// clues agree with it, exactly one solution once all exploration numbers are restored,
 // and the authored floor route walks from the entry (row 3, col 1) to the door
 // in adjacent pairs that add up to pairTotal.
 // Run: node scripts/validate-white-levels.js
@@ -51,14 +51,19 @@ const countSolutions = (grid, limit = 2) => {
   return count;
 };
 
+const expectedOrdinary = [2, 5, 8, 10, 12];
+const expectedExploration = [1, 2, 3, 3, 4];
 levels.forEach((L, i) => {
   const name = `${L.id || "white-" + (i + 1)}`;
   assert(validGrid(L.solution), `${name}: solution is not a valid 6x6 Sudoku`);
   L.clues.forEach((row, r) => row.forEach((v, c) => assert(!v || v === L.solution[r][c], `${name}: clue (${r},${c}) disagrees`)));
-  const ctrl = L.controlled[0];
-  assert(L.clues[ctrl.r][ctrl.c] === 0 && L.solution[ctrl.r][ctrl.c] === ctrl.value, `${name}: controlled slot mismatch`);
+  assert(L.controlled.length === expectedExploration[i], `${name}: expected ${expectedExploration[i]} exploration number(s)`);
   const withCtrl = L.clues.map((r) => r.slice());
-  withCtrl[ctrl.r][ctrl.c] = ctrl.value;
+  L.controlled.forEach((ctrl) => {
+    assert(["maze", "blue", "blue-pair"].includes(ctrl.source), `${name}: unknown exploration source ${ctrl.source}`);
+    assert(L.clues[ctrl.r][ctrl.c] === 0 && L.solution[ctrl.r][ctrl.c] === ctrl.value, `${name}: controlled slot mismatch`);
+    withCtrl[ctrl.r][ctrl.c] = ctrl.value;
+  });
   assert(countSolutions(withCtrl) === 1, `${name}: puzzle does not have exactly one solution`);
   const route = L.route;
   assert(route[0][0] === 2 && route[0][1] === 0, `${name}: route must start beside the entry`);
@@ -67,7 +72,9 @@ levels.forEach((L, i) => {
     if (k) assert(Math.abs(p[0] - route[k - 1][0]) + Math.abs(p[1] - route[k - 1][1]) === 1, `${name}: route step ${k} is not adjacent`);
     if (k % 2) assert(L.solution[route[k - 1][0]][route[k - 1][1]] + L.solution[p[0]][p[1]] === L.pairTotal, `${name}: pair ${k} does not total ${L.pairTotal}`);
   });
-  const blanks = L.clues.flat().filter((v) => !v).length - 1;
-  console.log(`✓ ${name}: ${blanks} blank(s) to fill + 1 blue number, route ${route.length} tiles`);
+  const blanks = L.clues.flat().filter((v) => !v).length - L.controlled.length;
+  assert(blanks === expectedOrdinary[i], `${name}: expected ${expectedOrdinary[i]} ordinary blanks, found ${blanks}`);
+  const sources = L.controlled.reduce((a, x) => ({ ...a, [x.source]: (a[x.source] || 0) + 1 }), {});
+  console.log(`✓ ${name}: ${blanks} ordinary blank(s) + ${L.controlled.length} exploration number(s) ${JSON.stringify(sources)}, route ${route.length} tiles`);
 });
 console.log(`All ${levels.length} white levels valid.`);
