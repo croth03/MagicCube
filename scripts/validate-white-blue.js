@@ -65,7 +65,7 @@ assert(html.includes("function makeNumberOrbs"), "Surface number orbs are missin
 assert(html.includes("function promptUnlockNumber"), "Inventory-to-wall number activation is missing");
 assert(html.includes("hideRoomWindows(sh);sh.floor.forEach") && html.includes("const ruleSign=null"), "Sudoku room still shows decorative grid panels or the solve sign above its number bank");
 assert(html.includes("new THREE.BoxGeometry(3.16,.68,.08)") && html.includes("bankFrame,bankInset,bankWall"), "Sudoku wall numbers are not framed as one room sign");
-assert(html.includes("['blueAlign','waterReveal','sudoku6'].includes(room.kind)") && html.includes("az=room.phase==='floor'?-90:14") && html.includes("el=room.phase==='floor'?48:36"), "Sudoku does not begin on its entry platform with the blue-room arrival view and traversal orientation");
+assert(html.includes("['blueAlign','waterReveal'].includes(room.kind)){az=18;el=58") && html.includes("az=room.phase==='floor'?-90:18") && html.includes("el=room.phase==='floor'?48:58"), "White and blue puzzle rooms do not share the same arrival view");
 assert(html.includes("frame:'#fff6e6',panel:'#29355a',accent:'#8fb9d8'") && html.includes("std('#fff6e6',{emissive:0x1e3452"), "Sudoku door and platform do not use the white-room palette");
 assert(html.includes("wallSelected:null") && html.includes("m.position.z=m.userData.baseZ+(selected?.08:0)") && html.includes("m.scale.setScalar(selected?1.06:1)"), "Sudoku wall numbers do not visibly raise when selected");
 assert(html.includes("helpSign.userData.sudokuHelp=true") && html.includes("function sudokuRoomHelp()") && html.includes("room.helpSign"), "Sudoku room is missing its clickable physical help sign");
