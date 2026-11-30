@@ -39,6 +39,10 @@ assert(html.includes("holdMs:2400") && html.includes("performance.now()-room.ali
 assert(html.includes("ambientStars=[];for(let i=0;i<56"), "Sky ambient star field is missing");
 assert(html.includes("function makeStarVoid") && html.includes("starVoid=makeStarVoid(sh)"), "Sky room still depends on a visible tiled floor");
 assert(html.includes("new THREE.BoxGeometry(.3,.08,1.15)"), "Blue exit bridge does not reach the door threshold");
+assert((html.match(/visible=R.kind==='waterReveal'/g) || []).length >= 2, "Sky room still shows the cyan entry or exit ledges");
+assert(html.includes("R.skyDoorStars=[.36,.7]"), "Sky traversal does not continue visually into the door");
+assert(html.includes("'left');") && html.includes("g.position.set(-1.5*S+.075,RY+1.15,-.72)") && html.includes("room.kind==='blueAlign'&&room.phase==='puzzle'?-18"), "Sky sign placement or safe camera limit is missing");
+assert(html.includes("solution={az:14,el:-12,r:1,c:-1},look=V(0,RY+5.1,0)"), "Sky constellation is not mounted high enough above the player");
 assert(html.includes("assets/playroom-background.png"), "Playroom background asset is not connected");
 assert(html.includes("id=\"windowLeaves\""), "Animated window foliage layer is missing");
 assert(html.includes("id=\"wallClock\""), "Animated playroom clock is missing");
