@@ -17,7 +17,7 @@ assert((html.match(/type='blueHard'/g) || []).length >= 1, "Deep-blue centre roo
 assert(html.includes("KEY_PROGRESS={white:{pieces:0"), "White/blue key progression is missing");
 assert(html.includes("part:'leftU',value:3"), "Final U-half reward is missing");
 assert(html.includes("digitPoints(targetValue)"), "Sky rooms are not rendering number-shaped stars");
-assert(html.includes("size=.024+i*.0018"), "Sky number stars are not scaled for the distant alignment view");
+assert(html.includes("multiplyScalar(x*.2)") && html.includes("size=.014+i*.0005"), "Sky number is not wider with smaller stars");
 assert(html.includes("const WATER_DIGITS="), "Water shell-number patterns are missing");
 assert(html.includes("gridSize:6"), "Water room is not using a 6x6 grid");
 assert(html.includes("function toggleWaterShell"), "Water shell removal/restoration is missing");
@@ -26,9 +26,9 @@ assert(html.includes("function resetWaterPuzzle"), "Water attempt reset is missi
 assert(html.includes("function beginBlueTraversal"), "Blue puzzle-to-traversal transformation is missing");
 assert(html.includes("function completeBlueDoor"), "Blue door/key-fragment completion is missing");
 assert(html.includes("function makePuzzleDoor") && html.includes("z:-1.82"), "Shared puzzle door is not placed beyond the far edge of the playfield");
-assert(html.includes("guideSign(deep?'DEEP SKY':'SKY'"), "Sky direction sign is missing");
+assert(html.includes("starGuideSign(targetValue)"), "Framed sky-number reference sign is missing");
 assert(html.includes("guideSign(deep?'DEEP WATER':'WATER'"), "Water direction sign is missing");
-assert(!html.includes("map:starReferenceTex(targetValue)"), "Old framed sky reference picture is still in the room");
+assert(html.includes("map:starReferenceTex(v)"), "Framed star-number artwork is not connected to the sky sign");
 assert(!html.includes("map:waterReferenceTex(targetValue)"), "Old framed water reference picture is still in the room");
 assert(html.includes("function hideRoomWindows") && (html.match(/hideRoomWindows\(sh\)/g) || []).length >= 2, "Blue room wall panels are still enabled");
 assert(html.includes("function makeClamShell"), "Water room is missing the modeled clam shell");
@@ -38,11 +38,12 @@ assert(html.includes("az=0;el=48"), "Blue traversal is not oriented upright towa
 assert(html.includes("holdMs:2400") && html.includes("performance.now()-room.alignedSince>room.holdMs"), "Sky alignment does not require a consistent steady hold");
 assert(html.includes("ambientStars=[];for(let i=0;i<56"), "Sky ambient star field is missing");
 assert(html.includes("function makeStarVoid") && html.includes("starVoid=makeStarVoid(sh)"), "Sky room still depends on a visible tiled floor");
-assert(html.includes("new THREE.BoxGeometry(.3,.08,1.15)"), "Blue exit bridge does not reach the door threshold");
-assert((html.match(/visible=R.kind==='waterReveal'/g) || []).length >= 2, "Sky room still shows the cyan entry or exit ledges");
-assert(html.includes("R.skyDoorStars=[.36,.7]"), "Sky traversal does not continue visually into the door");
-assert(html.includes("'left');") && html.includes("g.position.set(-1.5*S+.075,RY+1.15,-.72)") && html.includes("room.kind==='blueAlign'&&room.phase==='puzzle'?-18"), "Sky sign placement or safe camera limit is missing");
-assert(html.includes("solution={az:14,el:-12,r:1,c:-1},look=V(0,RY+5.1,0)"), "Sky constellation is not mounted high enough above the player");
+assert(html.includes("skyBridge?.58:1.15") && html.includes("skyBridge?-1.37:-1.25"), "Sky exit bridge is not the requested half length");
+assert(html.includes("entryBridge.visible=R.kind==='waterReveal'") && !html.includes("skyDoorStars"), "Sky room still shows the entry ledge or added bridge stars");
+assert(html.includes("g.position.set(-1.5*S+.075,RY+1.2,-1.08)"), "Sky reference sign is not mounted on the left wall");
+assert(html.includes("return{tgt:eye.clone().add(forward.multiplyScalar(8)),pos:eye}") && html.includes("player.visible=!(where==='room'&&room&&room.kind==='blueAlign'&&room.phase==='puzzle')"), "Sky puzzle is not using its first-person camera");
+assert(html.includes("solution={az:14,el:-42,r:1,c:-1}"), "Sky constellation is not mounted overhead");
+assert(html.includes("blueAlign'&&room.phase==='puzzle'?-65") && html.includes("blueAlign'&&room.phase==='puzzle'?65"), "First-person sky pitch is not safely constrained");
 assert(html.includes("assets/playroom-background.png"), "Playroom background asset is not connected");
 assert(html.includes("id=\"windowLeaves\""), "Animated window foliage layer is missing");
 assert(html.includes("id=\"wallClock\""), "Animated playroom clock is missing");
