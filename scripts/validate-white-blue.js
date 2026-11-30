@@ -30,6 +30,9 @@ assert(html.includes("guideSign(deep?'DEEP SKY':'SKY'"), "Sky direction sign is 
 assert(html.includes("guideSign(deep?'DEEP WATER':'WATER'"), "Water direction sign is missing");
 assert(!html.includes("map:starReferenceTex(targetValue)"), "Old framed sky reference picture is still in the room");
 assert(!html.includes("map:waterReferenceTex(targetValue)"), "Old framed water reference picture is still in the room");
+assert(html.includes("function hideRoomWindows") && (html.match(/hideRoomWindows\(sh\)/g) || []).length >= 2, "Blue room wall panels are still enabled");
+assert(html.includes("function makeClamShell"), "Water room is missing the modeled clam shell");
+assert(html.includes("waterVolume") && html.includes("waterCaustics") && html.includes("poolRings"), "Water depth, caustics, or ripples are missing");
 assert(html.includes("r:1,c:-1"), "Sky alignment is not anchored to the off-board entry platform");
 assert(html.includes("az=0;el=48"), "Blue traversal is not oriented upright toward the door");
 assert(html.includes("performance.now()-room.alignedSince>1600"), "Sky alignment does not require a steady hold");
