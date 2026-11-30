@@ -50,7 +50,7 @@ assert(html.includes("new THREE.PlaneGeometry(.42,.42)") && html.includes("const
 assert(html.includes("shapeOf('star',.151)") && html.includes("const pearl=new THREE.Mesh") && html.includes("for(let i=0;i<5;i++"), "Fallen stars do not share the shells' layered rim-and-ridge treatment");
 assert(html.includes("x.mesh.traverse(o=>{if(o.isMesh&&o.material.emissive)"), "Grouped shells do not complete the water solve sequence");
 assert(html.includes("function pictureGuideSign(tex,z=-1.08,scale=.72,y=1.2,backWall=false)") && html.includes("g.position.set(-1.5*S+.075,RY+y,z)"), "Sky reference sign is not mounted on the left wall");
-assert(html.includes("firstPerson:false") && html.includes("if(!room.firstPerson){tgt=V(0,RY+.68,0);d=4.5;e=36}") && html.includes("room.firstPerson=true;az=14;el=0"), "Sky room does not pan from its original arrival view into first person");
+assert(html.includes("firstPerson:false") && html.includes("setSharedPuzzleArrival(room)") && html.includes("room.firstPerson=true;az=14;el=0"), "Sky room does not move from the shared arrival view into first person");
 assert(html.includes("return{tgt:eye.clone().add(forward.multiplyScalar(8)),pos:eye}") && html.includes("room.phase==='puzzle'&&room.firstPerson"), "Sky puzzle is not using its first-person camera after the player looks around");
 assert(html.includes("solutionAz=(Math.random()<.5?-1:1)*(10+Math.random()*12)") && html.includes("solution={az:solutionAz,el:-42,r:1,c:-1}"), "Sky constellation does not randomize within wall-safe horizontal bearings");
 assert(html.includes("ruleX=(-1.5*S+(doorX-.58))/2") && html.includes("waterRuleSign(ruleX)"), "Water add/remove sign is not centered in the wall-door gap");
@@ -65,7 +65,8 @@ assert(html.includes("function makeNumberOrbs"), "Surface number orbs are missin
 assert(html.includes("function promptUnlockNumber"), "Inventory-to-wall number activation is missing");
 assert(html.includes("hideRoomWindows(sh);sh.floor.forEach") && html.includes("const ruleSign=null"), "Sudoku room still shows decorative grid panels or the solve sign above its number bank");
 assert(html.includes("new THREE.BoxGeometry(3.16,.68,.08)") && html.includes("bankFrame,bankInset,bankWall"), "Sudoku wall numbers are not framed as one room sign");
-assert(html.includes("['blueAlign','waterReveal'].includes(room.kind)){az=18;el=58") && html.includes("az=room.phase==='floor'?-90:18") && html.includes("el=room.phase==='floor'?48:58"), "White and blue puzzle rooms do not share the same arrival view");
+assert(html.includes("function setSharedPuzzleArrival(R)") && html.includes("R.arrivalTarget=R.entryPad.position.clone().lerp(R.door.position,.38)") && html.includes("d=7.6;e=el"), "White and blue puzzle rooms do not share one entry-to-door camera frame");
+assert(html.includes("player.rotation.set(0,Math.atan2(forward.x,forward.z),0)"), "White and blue players do not face from the entry toward the door");
 assert(html.includes("frame:'#fff6e6',panel:'#29355a',accent:'#8fb9d8'") && html.includes("std('#fff6e6',{emissive:0x1e3452"), "Sudoku door and platform do not use the white-room palette");
 assert(html.includes("wallSelected:null") && html.includes("m.position.z=m.userData.baseZ+(selected?.08:0)") && html.includes("m.scale.setScalar(selected?1.06:1)"), "Sudoku wall numbers do not visibly raise when selected");
 assert(html.includes("helpSign.userData.sudokuHelp=true") && html.includes("function sudokuRoomHelp()") && html.includes("room.helpSign"), "Sudoku room is missing its clickable physical help sign");

@@ -489,6 +489,10 @@ function resetRoom(){if(where!=='room'||busy||room.done)return;if(room.kind==='A
 async function fade(to,dur=.35){const f=$('fade'),a=+f.style.opacity||0;await tween(dur,k=>f.style.opacity=a+(to-a)*k)}
 async function dropIn(){const entryPadRoom=room&&['blueAlign','waterReveal','sudoku6'].includes(room.kind)&&room.entryPad,to=entryPadRoom?room.entryPad.position.clone().setY(RY+.16):(room&&room.kind==='waterReveal'&&room.gridSize===6?waterCellPos(rr,rc):roomPos(rr,rc)),from=to.clone().setY(to.y+4);player.position.copy(from);await Promise.all([fade(0,.4),tween(.7,k=>player.position.lerpVectors(from,to,k*k))])}
 function enterRoomSpace(){az=-30;el=42;scene.attach(player);player.quaternion.identity();player.rotation.set(0,0,0);body.rotation.set(-Math.PI/2,0,0)}
+function setSharedPuzzleArrival(R){
+  if(!R||!R.entryPad||!R.door)return;const forward=R.door.position.clone().sub(R.entryPad.position);forward.y=0;if(forward.lengthSq()<.001)return;forward.normalize();
+  const behind=forward.clone().multiplyScalar(-1);R.arrivalTarget=R.entryPad.position.clone().lerp(R.door.position,.38);R.arrivalTarget.y=RY+.05;az=Math.atan2(behind.x,behind.z)*180/Math.PI+38;el=58;player.rotation.set(0,Math.atan2(forward.x,forward.z),0)
+}
 async function fallInto(st){busy=true;hintUntil=0;const wasGoal=st===goal;if(wasGoal)setGoal(null);const f=frame(st);const p0=player.getWorldPosition(V(0,0,0));scene.attach(player);
   await tween(1,k=>{player.position.copy(p0).add(f.N.clone().multiplyScalar(-k*k*1.6));st.g.position.copy(st.g.parent.worldToLocal?st.g.position:st.g.position);if(k>.6)$('fade').style.opacity=(k-.6)/.4});
   const a=st.cubie,bp=posOf(a).sub(f.N);const b=cubies.find(c=>posOf(c).equals(bp));entry={st,a,b,n:f.N.clone(),wasGoal};
@@ -920,7 +924,7 @@ function checkBlueAlignment(fromMove=false){
 async function finishDeepBlue(){const R=room,e=R.ent;R.done=true;busy=true;const vis=R.stars||R.nodes;
   await tween(.7,k=>vis.forEach(s=>{s.scale.setScalar(1+Math.sin(k*Math.PI)*.8);s.traverse?.(o=>{if(o.isMesh&&o.material.emissive)o.material.emissiveIntensity=1+k*3})}));
   if(R.kind==='waterReveal'){toast('STAGE 1 COMPLETE\nNow look up into the deep sky');await fade(1,.4);clearRoom();const pa=posOf(entry.a);room=buildBlueAlignment(pa.z+1,pa.x+1,e);room.ent=e;rr=1;rc=-1;
-    player.position.copy(room.entryPad.position).setY(RY+.16);az=18;el=58;camSnap();await fade(0,.4);busy=false;hud();return}
+    player.position.copy(room.entryPad.position).setY(RY+.16);setSharedPuzzleArrival(room);camSnap();await fade(0,.4);busy=false;hud();return}
   inv=inv.filter(x=>!(x.kind==='fragment'&&x.part==='leftU'));giveItem(itemOf('num',e.reward?.value||3,`blue-${e.devIndex}`));busy=false;markSolved(e);awardGreenFragment('blue');toast(`DEEP BLUE COMPLETE\nNumber ${e.reward?.value||3} and a green-key fragment were recovered`)}
 
 async function finishBlueTutorial(){
@@ -1175,7 +1179,7 @@ async function enterRoom(){const e=entAt(on);if(!e||busy)return;
   const B={clock:buildClock,sudoku:buildSudoku,sudoku6:buildSudoku6,sky:buildBlueAlignment,water:buildWaterReveal,blueHard:buildWaterReveal,solar:buildSolar,yellow:buildYP,pink:buildYP,lamps:buildLamps,stroke:buildStroke,gemdoor:buildGemDoor,pedestal:buildPedestal}[e.type];
   room=B(pa.z+1,pa.x+1,e);room.ent=e;where='room';
   if(room.kind==='solar'||room.kind==='yp'){[rr,rc]=room.spawn}else if(room.kind==='A'){lampDraw();rr=1;rc=1}else if(room.kind==='B'){rr=1;rc=1}else if(room.kind==='blueAlign'){rr=1;rc=-1}else if(room.kind==='waterReveal'){rr=room.startCell.r+1;rc=room.startCell.c}else{rr=2;rc=1}
-  enterRoomSpace();if(room.kind==='solar'){az=24;el=50}else if(['blueAlign','waterReveal'].includes(room.kind)){az=18;el=58}else if(room.kind==='sudoku6'){az=room.phase==='floor'?-90:18;el=room.phase==='floor'?48:58}camSnap();await dropIn();if(room.kind==='solar')solarUpdate();if(room.kind==='yp')ypDraw();if(['blueAlign','waterReveal','sudoku6'].includes(room.kind))player.position.copy(room.entryPad.position).setY(RY+.16);busy=false;leaveGlow=false;hud();
+  enterRoomSpace();if(room.kind==='solar'){az=24;el=50}else if(room.kind==='sudoku6'&&room.phase==='floor'){az=-90;el=48}else if(['blueAlign','waterReveal','sudoku6'].includes(room.kind))setSharedPuzzleArrival(room);camSnap();await dropIn();if(room.kind==='solar')solarUpdate();if(room.kind==='yp')ypDraw();if(['blueAlign','waterReveal','sudoku6'].includes(room.kind))player.position.copy(room.entryPad.position).setY(RY+.16);busy=false;leaveGlow=false;hud();
   if(room.kind==='sudoku6')showSudokuUI();
   const intro={clock:'One numeral looks different…',sudoku:'An empty square…\nWhich number belongs here?',sudoku6:`White ${e.level}: select blank physical tiles\nand complete the 6×6 grid.`,sky:'Find the number among the twinkling stars.\nHold the correct view steady, then cross it to the door.',water:'Form the signed number using exactly +3 shells and −4 shells.\nA wrong seven-change attempt resets.',blueHard:'Deep blue, stage 1: use exactly +3 and −4 shells\nto reveal the number.',solar:'Turn the mirrors so sunlight\nreaches every crystal.',yellow:`Yellow ${(e.ypLevel??0)+1} · colour match`,pink:`Pink ${(e.ypLevel??0)+1} · shape puzzle`,lamps:'Step on the buttons\nto light all three lamps',
     stroke:'Draw the shape on the wall\nin one stroke',gemdoor:'This door is missing a gem',pedestal:'Something fits in this pedestal'}[e.type];
@@ -1229,9 +1233,9 @@ function faceCamTo(n){if(Math.abs(n.y)>.5){el=n.y>0?55:-55}else{el=25;az=Math.at
 function camGoal(){let tgt,d,e=el;
   if(where==='surface'){if(mode==='puzzle'){tgt=V(0,0,0);d=8.6}else{tgt=player.getWorldPosition(V(0,0,0));d=5.2}}
   else if(where==='room'){
-    if(room&&room.kind==='blueAlign'&&room.phase==='puzzle'){if(!room.firstPerson){tgt=V(0,RY+.68,0);d=4.5;e=36}else{const eye=player.position.clone().add(V(0,.51,0)),a=az*Math.PI/180,er=el*Math.PI/180,forward=V(-Math.sin(a)*Math.cos(er),-Math.sin(er),-Math.cos(a)*Math.cos(er));return{tgt:eye.clone().add(forward.multiplyScalar(8)),pos:eye}}}
+    if(room&&room.kind==='blueAlign'&&room.phase==='puzzle'&&room.firstPerson){const eye=player.position.clone().add(V(0,.51,0)),a=az*Math.PI/180,er=el*Math.PI/180,forward=V(-Math.sin(a)*Math.cos(er),-Math.sin(er),-Math.cos(a)*Math.cos(er));return{tgt:eye.clone().add(forward.multiplyScalar(8)),pos:eye}}
+    else if(room&&['blueAlign','waterReveal','sudoku6'].includes(room.kind)&&room.phase==='puzzle'){tgt=room.arrivalTarget||V(0,RY+.05,0);d=7.6;e=el}
     else if(room&&['blueAlign','waterReveal'].includes(room.kind)){tgt=V(0,RY+.05,0);d=6.9;e=Math.max(el,50)}
-    else if(room&&room.kind==='sudoku6'&&room.phase==='puzzle'){tgt=V(0,RY+.4,0);d=6.8;e=68}
     else{tgt=V(0,RY+.9,0);d=8.2;e=Math.max(Math.abs(el),42)}
   }else{tgt=V(0,RY+2.2,0);d=8.5;e=Math.max(Math.abs(el),20)}
   if(where==='surface')d*=viewZoom;d*=Math.max(1,.75/cam.aspect*.75+.25);const a=az*Math.PI/180,er=e*Math.PI/180;
