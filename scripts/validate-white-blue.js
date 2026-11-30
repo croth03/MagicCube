@@ -27,9 +27,9 @@ assert(html.includes("function beginBlueTraversal"), "Blue puzzle-to-traversal t
 assert(html.includes("function completeBlueDoor"), "Blue door/key-fragment completion is missing");
 assert(html.includes("function makePuzzleDoor") && html.includes("z:-1.82"), "Shared puzzle door is not placed beyond the far edge of the playfield");
 assert(html.includes("starGuideSign(targetValue)"), "Framed sky-number reference sign is missing");
-assert(html.includes("guideSign(deep?'DEEP WATER':'WATER'"), "Water direction sign is missing");
-assert(html.includes("map:starReferenceTex(v)"), "Framed star-number artwork is not connected to the sky sign");
-assert(!html.includes("map:waterReferenceTex(targetValue)"), "Old framed water reference picture is still in the room");
+assert(html.includes("waterGuideSign(targetValue)"), "Framed water-number reference sign is missing");
+assert(html.includes("function starGuideSign(v){return pictureGuideSign(starReferenceTex(v))}"), "Framed star-number artwork is not connected to the sky sign");
+assert(html.includes("function waterGuideSign(v){return pictureGuideSign(waterReferenceTex(v))}"), "Shell-number artwork is not connected to the water sign");
 assert(html.includes("function hideRoomWindows") && (html.match(/hideRoomWindows\(sh\)/g) || []).length >= 2, "Blue room wall panels are still enabled");
 assert(html.includes("function makeClamShell"), "Water room is missing the modeled clam shell");
 assert(html.includes("waterVolume") && html.includes("waterCaustics") && html.includes("poolRings"), "Water depth, caustics, or ripples are missing");
@@ -38,7 +38,7 @@ assert(html.includes("az=0;el=48"), "Blue traversal is not oriented upright towa
 assert(html.includes("holdMs:2400") && html.includes("performance.now()-room.alignedSince>room.holdMs"), "Sky alignment does not require a consistent steady hold");
 assert(html.includes("ambientStars=[];for(let i=0;i<56"), "Sky ambient star field is missing");
 assert(html.includes("function makeStarVoid") && html.includes("starVoid=makeStarVoid(sh)"), "Sky room still depends on a visible tiled floor");
-assert(html.includes("skyBridge?.58:1.15") && html.includes("skyBridge?-1.37:-1.25"), "Sky exit bridge is not the requested half length");
+assert(html.includes("new THREE.BoxGeometry(.3,.08,.58)") && html.includes("RY+.055,-1.37"), "Blue exit bridges are not the requested half length");
 assert(html.includes("entryBridge.visible=R.kind==='waterReveal'") && !html.includes("skyDoorStars"), "Sky room still shows the entry ledge or added bridge stars");
 assert(html.includes("g.position.set(-1.5*S+.075,RY+1.2,-1.08)"), "Sky reference sign is not mounted on the left wall");
 assert(html.includes("firstPerson:false") && html.includes("if(!room.firstPerson){tgt=V(0,RY+.68,0);d=4.5;e=36}") && html.includes("room.firstPerson=true;az=14;el=0"), "Sky room does not pan from its original arrival view into first person");
