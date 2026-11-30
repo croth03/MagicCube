@@ -70,6 +70,10 @@ assert(html.includes("player.rotation.set(0,Math.atan2(forward.x,forward.z),0)")
 assert(html.includes("frame:'#fff6e6',panel:'#29355a',accent:'#8fb9d8'") && html.includes("std('#fff6e6',{emissive:0x1e3452"), "Sudoku door and platform do not use the white-room palette");
 assert(html.includes("wallSelected:null") && html.includes("m.position.z=m.userData.baseZ+(selected?.08:0)") && html.includes("m.scale.setScalar(selected?1.06:1)"), "Sudoku wall numbers do not visibly raise when selected");
 assert(html.includes("helpSign.userData.sudokuHelp=true") && html.includes("function sudokuRoomHelp()") && html.includes("room.helpSign"), "Sudoku room is missing its clickable physical help sign");
+assert(html.includes("helpGroup.position.set(1.5*S-.075,RY+1.02,-1.05)"), "Sudoku help sign is not on the opposite side of its door");
+assert(html.includes("function makeToyBoat()") && html.includes("R.roomProp=makeToyBoat()"), "Water rooms are missing their wooden toy boat");
+assert(html.includes("function makeToyTelescope()") && html.includes("R.roomProp=makeToyTelescope()"), "Sky rooms are missing their toy telescope");
+assert(html.includes("function makeOversizedPencil()") && html.includes("roomProp=makeOversizedPencil()"), "Sudoku rooms are missing their oversized pencil");
 assert(html.includes("$('sudokuUI').style.display='none'") && !html.includes("B('Instructions',sudokuInstructions,'sudinst')"), "The old Sudoku popup controls are still visible");
 assert(html.includes("if(room.wallSelected)return inputSudoku(room.wallSelected)") && html.includes("if(room.selected)return inputSudoku(v)"), "Sudoku does not support both tile-first and number-first entry");
 assert(html.includes("data-entry=\"white-5\""), "Per-room developer shortcuts are missing");
