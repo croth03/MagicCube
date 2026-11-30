@@ -26,6 +26,8 @@ assert(html.includes("function resetWaterPuzzle"), "Water attempt reset is missi
 assert(html.includes("function beginBlueTraversal"), "Blue puzzle-to-traversal transformation is missing");
 assert(html.includes("function completeBlueDoor"), "Blue door/key-fragment completion is missing");
 assert(html.includes("function makePuzzleDoor") && html.includes("z:-1.82"), "Shared puzzle door is not placed beyond the far edge of the playfield");
+assert(!html.includes("const handle=new THREE.Mesh"), "Lift doors still have turn handles");
+assert(html.includes("function makeKeyFragment3D") && html.includes("installKeyReward(room,'white')") && html.includes("installKeyReward(R,'blue')"), "Door rewards do not match the four 3D key sections");
 assert(html.includes("starGuideSign(targetValue)"), "Framed sky-number reference sign is missing");
 assert(html.includes("waterGuideSign(targetValue)"), "Framed water-number reference sign is missing");
 assert(html.includes("function starGuideSign(v){return pictureGuideSign(starReferenceTex(v))}"), "Framed star-number artwork is not connected to the sky sign");
@@ -47,8 +49,9 @@ assert(html.includes("x.mesh.traverse(o=>{if(o.isMesh&&o.material.emissive)"), "
 assert(html.includes("function pictureGuideSign(tex,z=-1.08,scale=.72,y=1.2,backWall=false)") && html.includes("g.position.set(-1.5*S+.075,RY+y,z)"), "Sky reference sign is not mounted on the left wall");
 assert(html.includes("firstPerson:false") && html.includes("if(!room.firstPerson){tgt=V(0,RY+.68,0);d=4.5;e=36}") && html.includes("room.firstPerson=true;az=14;el=0"), "Sky room does not pan from its original arrival view into first person");
 assert(html.includes("return{tgt:eye.clone().add(forward.multiplyScalar(8)),pos:eye}") && html.includes("room.phase==='puzzle'&&room.firstPerson"), "Sky puzzle is not using its first-person camera after the player looks around");
-assert(html.includes("solutionAz=Math.random()<.5?-34+Math.random()*20:24+Math.random()*20") && html.includes("solution={az:solutionAz,el:-42,r:1,c:-1}"), "Sky constellation does not randomize horizontally at the preserved height");
-assert(html.includes("waterRuleSign(doorX-1.15)"), "Water add/remove sign is not on the requested side of the door");
+assert(html.includes("solutionAz=(Math.random()<.5?-1:1)*(10+Math.random()*12)") && html.includes("solution={az:solutionAz,el:-42,r:1,c:-1}"), "Sky constellation does not randomize within wall-safe horizontal bearings");
+assert(html.includes("ruleX=(-1.5*S+(doorX-.58))/2") && html.includes("waterRuleSign(ruleX)"), "Water add/remove sign is not centered in the wall-door gap");
+assert(html.includes("glyph:'⊃'") && !html.includes("glyph:'⊂'"), "The final curved number fragment faces away from the completed 3");
 assert(html.includes("o.material.emissiveIntensity=.08"), "Risen shells still use the washed-out success glow");
 assert(html.includes("blueAlign'&&room.phase==='puzzle'?-65") && html.includes("blueAlign'&&room.phase==='puzzle'?65"), "First-person sky pitch is not safely constrained");
 assert(html.includes("assets/playroom-background.png"), "Playroom background asset is not connected");
