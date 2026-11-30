@@ -30,6 +30,10 @@ assert(html.includes("r:1,c:-1"), "Sky alignment is not anchored to the off-boar
 assert(html.includes("az=0;el=48"), "Blue traversal is not oriented upright toward the door");
 assert(html.includes("performance.now()-room.alignedSince>1600"), "Sky alignment does not require a steady hold");
 assert(html.includes("ambientStars=[];for(let i=0;i<48"), "Sky ambient star field is missing");
+assert(html.includes("assets/playroom-background.png"), "Playroom background asset is not connected");
+assert(html.includes("id=\"windowLeaves\""), "Animated window foliage layer is missing");
+assert(html.includes("id=\"wallClock\""), "Animated playroom clock is missing");
+assert(html.includes("--bgx"), "Playroom pointer parallax is missing");
 assert(html.includes("function makeNumberOrbs"), "Surface number orbs are missing");
 assert(html.includes("function promptUnlockNumber"), "Inventory-to-wall number activation is missing");
 assert(html.includes("data-entry=\"white-5\""), "Per-room developer shortcuts are missing");
