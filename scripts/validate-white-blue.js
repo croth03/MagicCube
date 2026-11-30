@@ -47,7 +47,9 @@ assert(html.includes("x.mesh.traverse(o=>{if(o.isMesh&&o.material.emissive)"), "
 assert(html.includes("function pictureGuideSign(tex,z=-1.08,scale=.72,y=1.2,backWall=false)") && html.includes("g.position.set(-1.5*S+.075,RY+y,z)"), "Sky reference sign is not mounted on the left wall");
 assert(html.includes("firstPerson:false") && html.includes("if(!room.firstPerson){tgt=V(0,RY+.68,0);d=4.5;e=36}") && html.includes("room.firstPerson=true;az=14;el=0"), "Sky room does not pan from its original arrival view into first person");
 assert(html.includes("return{tgt:eye.clone().add(forward.multiplyScalar(8)),pos:eye}") && html.includes("room.phase==='puzzle'&&room.firstPerson"), "Sky puzzle is not using its first-person camera after the player looks around");
-assert(html.includes("solution={az:14,el:-42,r:1,c:-1}"), "Sky constellation is not mounted overhead");
+assert(html.includes("solutionAz=Math.random()<.5?-34+Math.random()*20:24+Math.random()*20") && html.includes("solution={az:solutionAz,el:-42,r:1,c:-1}"), "Sky constellation does not randomize horizontally at the preserved height");
+assert(html.includes("waterRuleSign(doorX-1.15)"), "Water add/remove sign is not on the requested side of the door");
+assert(html.includes("o.material.emissiveIntensity=.08"), "Risen shells still use the washed-out success glow");
 assert(html.includes("blueAlign'&&room.phase==='puzzle'?-65") && html.includes("blueAlign'&&room.phase==='puzzle'?65"), "First-person sky pitch is not safely constrained");
 assert(html.includes("assets/playroom-background.png"), "Playroom background asset is not connected");
 assert(html.includes("id=\"windowLeaves\""), "Animated window foliage layer is missing");
