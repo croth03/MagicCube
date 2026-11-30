@@ -487,7 +487,7 @@ function resetRoom(){if(where!=='room'||busy||room.done)return;if(room.kind==='A
 
 // ================= falling =================
 async function fade(to,dur=.35){const f=$('fade'),a=+f.style.opacity||0;await tween(dur,k=>f.style.opacity=a+(to-a)*k)}
-async function dropIn(){const bluePad=room&&['blueAlign','waterReveal'].includes(room.kind)&&room.entryPad&&room.phase==='puzzle',to=bluePad?room.entryPad.position.clone().setY(RY+.16):(room&&room.kind==='waterReveal'&&room.gridSize===6?waterCellPos(rr,rc):roomPos(rr,rc)),from=to.clone().setY(to.y+4);player.position.copy(from);await Promise.all([fade(0,.4),tween(.7,k=>player.position.lerpVectors(from,to,k*k))])}
+async function dropIn(){const entryPadRoom=room&&['blueAlign','waterReveal','sudoku6'].includes(room.kind)&&room.entryPad,to=entryPadRoom?room.entryPad.position.clone().setY(RY+.16):(room&&room.kind==='waterReveal'&&room.gridSize===6?waterCellPos(rr,rc):roomPos(rr,rc)),from=to.clone().setY(to.y+4);player.position.copy(from);await Promise.all([fade(0,.4),tween(.7,k=>player.position.lerpVectors(from,to,k*k))])}
 function enterRoomSpace(){az=-30;el=42;scene.attach(player);player.quaternion.identity();player.rotation.set(0,0,0);body.rotation.set(-Math.PI/2,0,0)}
 async function fallInto(st){busy=true;hintUntil=0;const wasGoal=st===goal;if(wasGoal)setGoal(null);const f=frame(st);const p0=player.getWorldPosition(V(0,0,0));scene.attach(player);
   await tween(1,k=>{player.position.copy(p0).add(f.N.clone().multiplyScalar(-k*k*1.6));st.g.position.copy(st.g.parent.worldToLocal?st.g.position:st.g.position);if(k>.6)$('fade').style.opacity=(k-.6)/.4});
@@ -772,22 +772,23 @@ function refreshSudokuMeshes(R=room){if(!R||R.kind!=='sudoku6')return;R.cells.fo
 function buildSudoku6(r,c,e){
   initWhiteEntry(e);
   activeWhite=e;e.visited=true;if(!isCenter(e))setEntranceIcon(e,`W${e.level}`,'#fff0b5','#8b5a00');
-  const sh=shell(0,r,c,'#cfdde0','#f7f2e8');sh.floor.forEach(t=>t.visible=false);
+  const sh=shell(0,r,c,'#cfdde0','#f7f2e8');hideRoomWindows(sh);sh.floor.forEach(t=>t.visible=false);
   const cells=[];
   for(let i=0;i<6;i++)for(let j=0;j<6;j++){
     const top=new THREE.MeshStandardMaterial({map:label('',{bg:'#fff6e6',fg:'#13235f',size:250})});
     const mats=[0,1,2,3,4,5].map(k=>k===2?top:std('#d9ebe8'));
     const m=new THREE.Mesh(new THREE.BoxGeometry(.46,.16,.46),mats);m.position.copy(cell6Pos(i,j));m.userData={r:i,c:j,value:0,baseY:m.position.y};roomG.add(m);cells.push(m)
   }
-  const entryPad=new THREE.Mesh(new THREE.BoxGeometry(.42,.14,.54),std('#5aa2ff',{emissive:0x142744}));entryPad.position.set(-1.72,RY+.08,cell6Pos(2,0).z);roomG.add(entryPad);
-  const whiteDoor=makePuzzleDoor({x:1.82,z:cell6Pos(2,5).z,rotationY:-Math.PI/2,frame:'#fff0b5',panel:'#313852',accent:'#ffd166',reward:'#ffd166'}),door=whiteDoor.group,slab=whiteDoor.panel,glow=whiteDoor.glow,reward=whiteDoor.reward;
-  const ruleSign=sign(`WHITE ${e.level} · SOLVE 6 × 6`);
-  const bankWall=[];for(let v=1;v<=6;v++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.42,.48),new THREE.MeshBasicMaterial());m.position.set((v-3.5)*.48,RY+1.42,-1.5*S+.1);m.userData.bankValue=v;roomG.add(m);bankWall.push(m)}
-  const R={kind:'sudoku6',phase:e.solved?'complete':e.sudokuSolved?'floor':'puzzle',sh,cells,entryPad,door,doorSlab:slab,doorGlow:glow,reward,ruleSign,bankWall,def:e.def,values:e.values,selected:null,group:[],current:null,confirmed:null,route:e.def.route,done:e.solved,hits:[],ent:e};refreshSudokuMeshes(R);refreshSudokuBankWall(R);
+  const entryPad=new THREE.Mesh(new THREE.BoxGeometry(.42,.14,.54),std('#fff6e6',{emissive:0x1e3452,roughness:.38}));entryPad.position.set(-1.72,RY+.08,cell6Pos(2,0).z);roomG.add(entryPad);
+  const whiteDoor=makePuzzleDoor({x:1.82,z:cell6Pos(2,5).z,rotationY:-Math.PI/2,frame:'#fff6e6',panel:'#29355a',accent:'#8fb9d8',reward:'#fff0b5'}),door=whiteDoor.group,slab=whiteDoor.panel,glow=whiteDoor.glow,reward=whiteDoor.reward;
+  const ruleSign=null,bankFrame=new THREE.Mesh(new THREE.BoxGeometry(3.16,.68,.08),std('#13235f',{emissive:0x07122d,roughness:.42}));bankFrame.position.set(0,RY+1.08,-1.5*S+.055);roomG.add(bankFrame);
+  const bankInset=new THREE.Mesh(new THREE.BoxGeometry(3.02,.56,.035),std('#8fb9d8',{emissive:0x132941,roughness:.4}));bankInset.position.set(0,RY+1.08,-1.5*S+.105);roomG.add(bankInset);
+  const bankWall=[];for(let v=1;v<=6;v++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.42,.48),new THREE.MeshBasicMaterial());m.position.set((v-3.5)*.48,RY+1.08,-1.5*S+.13);m.userData.bankValue=v;roomG.add(m);bankWall.push(m)}
+  const R={kind:'sudoku6',phase:e.solved?'complete':e.sudokuSolved?'floor':'puzzle',sh,cells,entryPad,door,doorSlab:slab,doorGlow:glow,reward,ruleSign,bankFrame,bankInset,bankWall,def:e.def,values:e.values,selected:null,group:[],current:null,confirmed:null,route:e.def.route,done:e.solved,hits:[],ent:e};refreshSudokuMeshes(R);refreshSudokuBankWall(R);
   if(e.sudokuSolved&&!e.solved)restoreSudokuFloor(R);return R
 }
 function floorRule(def){return `${def.groupSize} TILES = ${def.targetSum}`}
-function restoreSudokuFloor(R){R.phase='floor';R.cells.forEach(m=>{m.position.y=m.userData.baseY+(m.userData.value-1)*.025;m.rotation.y=-Math.PI/2});if(R.ruleSign){R.ruleSign.material.map=signTex(floorRule(R.def));R.ruleSign.material.needsUpdate=true;R.ruleSign.position.set(1.5*S-.08,RY+2.05,0);R.ruleSign.rotation.y=-Math.PI/2}R.group=[];R.current=null;R.confirmed=R.entryPad.position.clone();R.tutorialGroup=true;const[a,b]=R.route[0];R.cells[a*6+b].material[2].emissive.set(0x6a4a00)}
+function restoreSudokuFloor(R){R.phase='floor';R.cells.forEach(m=>{m.position.y=m.userData.baseY+(m.userData.value-1)*.025;m.rotation.y=-Math.PI/2});if(!R.ruleSign)R.ruleSign=sign(floorRule(R.def));R.ruleSign.material.map=signTex(floorRule(R.def));R.ruleSign.material.needsUpdate=true;R.ruleSign.position.set(1.5*S-.08,RY+2.05,0);R.ruleSign.rotation.y=-Math.PI/2;R.group=[];R.current=null;R.confirmed=R.entryPad.position.clone();R.tutorialGroup=true;const[a,b]=R.route[0];R.cells[a*6+b].material[2].emissive.set(0x6a4a00)}
 function showSudokuUI(){
   const ui=$('sudokuUI');if(!room||room.kind!=='sudoku6'||room.phase!=='puzzle'){ui.style.display='none';return}
   ui.style.display='block';refreshSudokuMeshes();
@@ -807,7 +808,7 @@ function checkSudoku6(){
 async function beginSudokuFloor(){
   if(!room||room.kind!=='sudoku6'||room.phase!=='puzzle')return;room.phase='transition';$('sudokuUI').style.display='none';busy=true;
   await tween(.9,k=>room.cells.forEach(m=>{m.position.y=m.userData.baseY+Math.sin(k*Math.PI)*.08+k*(m.userData.value-1)*.025;m.rotation.y=-k*Math.PI/2}));
-  if(room.ruleSign){room.ruleSign.material.map=signTex(floorRule(room.def));room.ruleSign.material.needsUpdate=true;room.ruleSign.position.set(1.5*S-.08,RY+2.05,0);room.ruleSign.rotation.y=-Math.PI/2}
+  if(!room.ruleSign)room.ruleSign=sign(floorRule(room.def));room.ruleSign.material.map=signTex(floorRule(room.def));room.ruleSign.material.needsUpdate=true;room.ruleSign.position.set(1.5*S-.08,RY+2.05,0);room.ruleSign.rotation.y=-Math.PI/2;
   room.phase='floor';room.ent.state='traversal-ready';room.group=[];room.current=null;room.confirmed=room.entryPad.position.clone();room.tutorialGroup=true;
   const[startR,startC]=room.route[0];room.cells[startR*6+startC].material[2].emissive.set(0x6a4a00);
   const startValue=room.def.solution[startR][startC];player.position.copy(room.entryPad.position).setY(RY+.16);az=-90;el=48;camSnap();busy=false;toast(`THE GRID BECOMES THE FLOOR\nStart on the glowing ${startValue}`);hud()
@@ -1174,7 +1175,7 @@ async function enterRoom(){const e=entAt(on);if(!e||busy)return;
   const B={clock:buildClock,sudoku:buildSudoku,sudoku6:buildSudoku6,sky:buildBlueAlignment,water:buildWaterReveal,blueHard:buildWaterReveal,solar:buildSolar,yellow:buildYP,pink:buildYP,lamps:buildLamps,stroke:buildStroke,gemdoor:buildGemDoor,pedestal:buildPedestal}[e.type];
   room=B(pa.z+1,pa.x+1,e);room.ent=e;where='room';
   if(room.kind==='solar'||room.kind==='yp'){[rr,rc]=room.spawn}else if(room.kind==='A'){lampDraw();rr=1;rc=1}else if(room.kind==='B'){rr=1;rc=1}else if(room.kind==='blueAlign'){rr=1;rc=-1}else if(room.kind==='waterReveal'){rr=room.startCell.r+1;rc=room.startCell.c}else{rr=2;rc=1}
-  enterRoomSpace();if(room.kind==='solar'){az=24;el=50}else if(room.kind==='blueAlign'){az=14;el=36}else if(room.kind==='waterReveal'){az=18;el=58}else if(room.kind==='sudoku6'&&room.phase==='floor'){az=-90;el=48}camSnap();await dropIn();if(room.kind==='solar')solarUpdate();if(room.kind==='yp')ypDraw();if(['blueAlign','waterReveal'].includes(room.kind))player.position.copy(room.entryPad.position).setY(RY+.16);if(room.kind==='sudoku6'&&room.phase==='floor')player.position.copy(room.entryPad.position).setY(RY+.16);busy=false;leaveGlow=false;hud();
+  enterRoomSpace();if(room.kind==='solar'){az=24;el=50}else if(room.kind==='blueAlign'){az=14;el=36}else if(room.kind==='waterReveal'){az=18;el=58}else if(room.kind==='sudoku6'){az=room.phase==='floor'?-90:0;el=room.phase==='floor'?48:58}camSnap();await dropIn();if(room.kind==='solar')solarUpdate();if(room.kind==='yp')ypDraw();if(['blueAlign','waterReveal','sudoku6'].includes(room.kind))player.position.copy(room.entryPad.position).setY(RY+.16);busy=false;leaveGlow=false;hud();
   if(room.kind==='sudoku6')showSudokuUI();
   const intro={clock:'One numeral looks different…',sudoku:'An empty square…\nWhich number belongs here?',sudoku6:`White ${e.level}: select blank physical tiles\nand complete the 6×6 grid.`,sky:'Find the number among the twinkling stars.\nHold the correct view steady, then cross it to the door.',water:'Form the signed number using exactly +3 shells and −4 shells.\nA wrong seven-change attempt resets.',blueHard:'Deep blue, stage 1: use exactly +3 and −4 shells\nto reveal the number.',solar:'Turn the mirrors so sunlight\nreaches every crystal.',yellow:`Yellow ${(e.ypLevel??0)+1} · colour match`,pink:`Pink ${(e.ypLevel??0)+1} · shape puzzle`,lamps:'Step on the buttons\nto light all three lamps',
     stroke:'Draw the shape on the wall\nin one stroke',gemdoor:'This door is missing a gem',pedestal:'Something fits in this pedestal'}[e.type];

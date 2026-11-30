@@ -63,6 +63,10 @@ assert(html.includes("id=\"wallClock\""), "Animated playroom clock is missing");
 assert(html.includes("--bgx"), "Playroom pointer parallax is missing");
 assert(html.includes("function makeNumberOrbs"), "Surface number orbs are missing");
 assert(html.includes("function promptUnlockNumber"), "Inventory-to-wall number activation is missing");
+assert(html.includes("hideRoomWindows(sh);sh.floor.forEach") && html.includes("const ruleSign=null"), "Sudoku room still shows decorative grid panels or the solve sign above its number bank");
+assert(html.includes("new THREE.BoxGeometry(3.16,.68,.08)") && html.includes("bankFrame,bankInset,bankWall"), "Sudoku wall numbers are not framed as one room sign");
+assert(html.includes("['blueAlign','waterReveal','sudoku6'].includes(room.kind)") && html.includes("az=room.phase==='floor'?-90:0") && html.includes("el=room.phase==='floor'?48:58"), "Sudoku does not begin on its entry platform with a readable puzzle view and traversal orientation");
+assert(html.includes("frame:'#fff6e6',panel:'#29355a',accent:'#8fb9d8'") && html.includes("std('#fff6e6',{emissive:0x1e3452"), "Sudoku door and platform do not use the white-room palette");
 assert(html.includes("data-entry=\"white-5\""), "Per-room developer shortcuts are missing");
 assert(!html.includes("nextBlueDiscovery(activeWhite)"), "Blue rooms are still tied to the active white room");
 
