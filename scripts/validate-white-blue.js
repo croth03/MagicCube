@@ -65,8 +65,12 @@ assert(html.includes("function makeNumberOrbs"), "Surface number orbs are missin
 assert(html.includes("function promptUnlockNumber"), "Inventory-to-wall number activation is missing");
 assert(html.includes("hideRoomWindows(sh);sh.floor.forEach") && html.includes("const ruleSign=null"), "Sudoku room still shows decorative grid panels or the solve sign above its number bank");
 assert(html.includes("new THREE.BoxGeometry(3.16,.68,.08)") && html.includes("bankFrame,bankInset,bankWall"), "Sudoku wall numbers are not framed as one room sign");
-assert(html.includes("['blueAlign','waterReveal','sudoku6'].includes(room.kind)") && html.includes("az=room.phase==='floor'?-90:0") && html.includes("el=room.phase==='floor'?48:58"), "Sudoku does not begin on its entry platform with a readable puzzle view and traversal orientation");
+assert(html.includes("['blueAlign','waterReveal','sudoku6'].includes(room.kind)") && html.includes("az=room.phase==='floor'?-90:14") && html.includes("el=room.phase==='floor'?48:36"), "Sudoku does not begin on its entry platform with the blue-room arrival view and traversal orientation");
 assert(html.includes("frame:'#fff6e6',panel:'#29355a',accent:'#8fb9d8'") && html.includes("std('#fff6e6',{emissive:0x1e3452"), "Sudoku door and platform do not use the white-room palette");
+assert(html.includes("wallSelected:null") && html.includes("m.position.z=m.userData.baseZ+(selected?.08:0)") && html.includes("m.scale.setScalar(selected?1.06:1)"), "Sudoku wall numbers do not visibly raise when selected");
+assert(html.includes("helpSign.userData.sudokuHelp=true") && html.includes("function sudokuRoomHelp()") && html.includes("room.helpSign"), "Sudoku room is missing its clickable physical help sign");
+assert(html.includes("$('sudokuUI').style.display='none'") && !html.includes("B('Instructions',sudokuInstructions,'sudinst')"), "The old Sudoku popup controls are still visible");
+assert(html.includes("if(room.wallSelected)return inputSudoku(room.wallSelected)") && html.includes("if(room.selected)return inputSudoku(v)"), "Sudoku does not support both tile-first and number-first entry");
 assert(html.includes("data-entry=\"white-5\""), "Per-room developer shortcuts are missing");
 assert(!html.includes("nextBlueDiscovery(activeWhite)"), "Blue rooms are still tied to the active white room");
 
