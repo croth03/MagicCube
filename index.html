@@ -625,6 +625,15 @@ function label(text,{bg='#f4f2ec',fg='#1a1a1a',size=300}={}){const c=document.cr
   x.fillStyle=bg;x.fillRect(0,0,256,256);x.fillStyle=fg;x.font=`bold ${size*.6}px Georgia,serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(text,128,138);return new THREE.CanvasTexture(c)}
 function signTex(t){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#2a2420';x.fillRect(0,0,512,128);x.fillStyle='#f4e7c8';x.font='bold 44px Georgia';x.textAlign='center';x.fillText(t,256,80);return new THREE.CanvasTexture(c)}
 function sign(t){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.55),new THREE.MeshBasicMaterial({map:signTex(t)}));m.position.set(0,RY+2.05,-1.5*S+.08);roomG.add(m);return m}
+function guideTex(kicker,main,sub,accent='#5ff0e0'){
+  const c=document.createElement('canvas');c.width=768;c.height=420;const x=c.getContext('2d');x.fillStyle='#13224a';x.roundRect(18,18,732,384,48);x.fill();x.lineWidth=18;x.strokeStyle=accent;x.stroke();x.textAlign='center';x.fillStyle='#bfe8ff';x.font='800 54px Arial';x.fillText(kicker,384,100);x.fillStyle='#fff6df';x.font='900 122px Arial Rounded MT Bold,Arial';x.fillText(main,384,242);x.fillStyle='#d6dcf2';x.font='700 42px Arial';x.fillText(sub,384,330);return new THREE.CanvasTexture(c)
+}
+function guideSign(kicker,main,sub,accent='#5ff0e0'){
+  const g=new THREE.Group();g.position.set(1.05,RY,.42);g.rotation.y=-.18;roomG.add(g);const back=new THREE.Mesh(new THREE.BoxGeometry(1.16,.72,.08),std('#1a2958',{emissive:0x07122d}));back.position.y=1.18;g.add(back);const face=new THREE.Mesh(new THREE.PlaneGeometry(1.08,.62),new THREE.MeshBasicMaterial({map:guideTex(kicker,main,sub,accent)}));face.position.set(0,1.18,.045);g.add(face);[-.38,.38].forEach(x=>{const post=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.82,10),std(accent,{emissive:new THREE.Color(accent).multiplyScalar(.2)}));post.position.set(x,.48,0);g.add(post)});return g
+}
+function makePuzzleDoor({x=0,z=-1.82,rotationY=0,frame='#5aa2ff',panel='#18264f',accent='#ffd166',reward='#ffd166'}={}){
+  const g=new THREE.Group();g.position.set(x,RY,z);g.rotation.y=rotationY;roomG.add(g);const panelMesh=new THREE.Mesh(new THREE.BoxGeometry(.82,1.38,.14),std(panel,{emissive:new THREE.Color(panel).multiplyScalar(.14),roughness:.46}));panelMesh.position.y=.73;g.add(panelMesh);[-.49,.49].forEach(px=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.14,1.5,.2),std(frame,{emissive:new THREE.Color(frame).multiplyScalar(.12)}));p.position.set(px,.75,0);g.add(p)});const arch=new THREE.Mesh(new THREE.TorusGeometry(.49,.075,12,30,Math.PI),std(frame,{emissive:new THREE.Color(frame).multiplyScalar(.12)}));arch.position.set(0,1.49,0);g.add(arch);const threshold=new THREE.Mesh(new THREE.BoxGeometry(1.14,.12,.34),std(accent,{emissive:new THREE.Color(accent).multiplyScalar(.18)}));threshold.position.set(0,.06,.1);g.add(threshold);const handle=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),std(accent,{emissive:new THREE.Color(accent).multiplyScalar(.35)}));handle.position.set(.24,.74,.1);g.add(handle);const glow=new THREE.PointLight(new THREE.Color(accent),.12,4);glow.position.set(0,.9,.35);g.add(glow);const prize=new THREE.Mesh(new THREE.OctahedronGeometry(.14),std(reward,{emissive:new THREE.Color(reward).multiplyScalar(.35),emissiveIntensity:1.2}));prize.position.set(0,.84,.34);prize.visible=false;g.add(prize);return{group:g,panel:panelMesh,glow,reward:prize}
+}
 function shapeOf(k,R=.5){const s=new THREE.Shape();
   if(k==='star'){for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?R*.42:R;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(Math.cos(a)*r,Math.sin(a)*r)}}
   else if(k==='triangle'){s.moveTo(0,R);s.lineTo(R*.95,-R*.65);s.lineTo(-R*.95,-R*.65)}
@@ -741,10 +750,7 @@ function buildSudoku6(r,c,e){
     const m=new THREE.Mesh(new THREE.BoxGeometry(.46,.16,.46),mats);m.position.copy(cell6Pos(i,j));m.userData={r:i,c:j,value:0,baseY:m.position.y};roomG.add(m);cells.push(m)
   }
   const entryPad=new THREE.Mesh(new THREE.BoxGeometry(.42,.14,.54),std('#5aa2ff',{emissive:0x142744}));entryPad.position.set(-1.72,RY+.08,cell6Pos(2,0).z);roomG.add(entryPad);
-  const door=new THREE.Group();door.position.set(1.72,RY,cell6Pos(2,5).z);roomG.add(door);
-  const slab=new THREE.Mesh(new THREE.BoxGeometry(.18,1.7,.95),std('#fff6e6',{emissive:0x302a18}));slab.position.y=.85;door.add(slab);
-  const glow=new THREE.PointLight(0xffd166,.1,4);glow.position.set(-.15,1,0);door.add(glow);
-  const reward=new THREE.Mesh(new THREE.OctahedronGeometry(.16),std('#ffd166',{emissive:0x6a4a00}));reward.position.set(-.35,1,0);reward.visible=false;door.add(reward);
+  const whiteDoor=makePuzzleDoor({x:1.82,z:cell6Pos(2,5).z,rotationY:-Math.PI/2,frame:'#fff0b5',panel:'#313852',accent:'#ffd166',reward:'#ffd166'}),door=whiteDoor.group,slab=whiteDoor.panel,glow=whiteDoor.glow,reward=whiteDoor.reward;
   const ruleSign=sign(`WHITE ${e.level} · SOLVE 6 × 6`);
   const bankWall=[];for(let v=1;v<=6;v++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.42,.48),new THREE.MeshBasicMaterial());m.position.set((v-3.5)*.48,RY+1.42,-1.5*S+.1);m.userData.bankValue=v;roomG.add(m);bankWall.push(m)}
   const R={kind:'sudoku6',phase:e.solved?'complete':e.sudokuSolved?'floor':'puzzle',sh,cells,entryPad,door,doorSlab:slab,doorGlow:glow,reward,ruleSign,bankWall,def:e.def,values:e.values,selected:null,group:[],current:null,confirmed:null,route:e.def.route,done:e.solved,hits:[],ent:e};refreshSudokuMeshes(R);refreshSudokuBankWall(R);
@@ -808,11 +814,11 @@ function digitPoints(v){const D={
   6:[[.42,.62],[0,.75],[-.4,.48],[-.52,.02],[-.45,-.45],[-.05,-.68],[.4,-.5],[.48,-.1],[.05,.05],[-.4,-.05]]};return D[Number(v)]||D[3]}
 function starReferenceTex(v){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#071329';x.fillRect(0,0,512,512);x.strokeStyle='#42658f';x.lineWidth=8;x.strokeRect(16,16,480,480);const pts=digitPoints(v);pts.forEach(([a,b],i)=>{const px=256+a*260,py=250-b*260,r=i%3===0?10:7;x.fillStyle='#fff';x.shadowColor='#bfe8ff';x.shadowBlur=18;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill()});x.shadowBlur=0;return new THREE.CanvasTexture(c)}
 const WATER_DIGITS={
-  2:['011110','000010','011110','010000','011110','000000'],
-  3:['011110','000010','001110','000010','011110','000000'],
-  4:['010010','010010','011110','000010','000010','000000'],
-  5:['011110','010000','011110','000010','011110','000000'],
-  6:['011110','010000','011110','010010','011110','000000']
+  2:['000000','011110','000010','011110','010000','011110'],
+  3:['000000','011110','000010','001110','000010','011110'],
+  4:['000000','010010','010010','011110','000010','000010'],
+  5:['000000','011110','010000','011110','000010','011110'],
+  6:['000000','011110','010000','011110','010010','011110']
 };
 function waterDigit(v){return WATER_DIGITS[Number(v)]||WATER_DIGITS[3]}
 function waterReferenceTex(v){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),pat=waterDigit(v);x.fillStyle='#0a3150';x.fillRect(0,0,512,512);x.strokeStyle='#77d9ee';x.lineWidth=8;x.strokeRect(16,16,480,480);for(let r=0;r<6;r++)for(let col=0;col<6;col++)if(pat[r][col]==='1'){const px=68+col*75,py=68+r*75;x.save();x.translate(px,py);x.scale(1,.6);x.fillStyle='#f5dfb7';x.strokeStyle='#fff6dd';x.lineWidth=7;x.beginPath();x.arc(0,0,24,Math.PI,0);x.lineTo(24,10);x.quadraticCurveTo(0,30,-24,10);x.closePath();x.fill();x.stroke();x.restore()}return new THREE.CanvasTexture(c)}
@@ -821,37 +827,32 @@ function bluePathCells(v){const out=[];waterDigit(v).forEach((row,r)=>[...row].f
 function addBlueExit(R,accent=0x8feaff){
   const cells=bluePathCells(R.targetValue),start=cells.reduce((a,b)=>b.r>a.r||b.r===a.r&&Math.abs(b.c-2.5)<Math.abs(a.c-2.5)?b:a),end=cells.reduce((a,b)=>b.r<a.r||b.r===a.r&&Math.abs(b.c-2.5)<Math.abs(a.c-2.5)?b:a);
   const entryPad=new THREE.Mesh(new THREE.BoxGeometry(.54,.14,.42),std('#3188c9',{emissive:0x123c66}));entryPad.position.set(waterCellPos(start.r,start.c).x,RY+.08,1.55);roomG.add(entryPad);
-  const door=new THREE.Group();door.position.set(waterCellPos(end.r,end.c).x,RY,-1.82);roomG.add(door);
-  const slab=new THREE.Mesh(new THREE.BoxGeometry(.72,1.55,.18),std('#dff8ff',{emissive:0x173d55}));slab.position.y=.78;door.add(slab);
-  const arch=new THREE.Mesh(new THREE.TorusGeometry(.36,.07,10,24,Math.PI),std('#8feaff',{emissive:0x174d62}));arch.position.set(0,1.54,.01);arch.rotation.z=Math.PI;door.add(arch);
-  const glow=new THREE.PointLight(accent,.12,4);glow.position.set(0,.9,.18);door.add(glow);
-  const reward=new THREE.Mesh(new THREE.OctahedronGeometry(.14),std('#8feaff',{emissive:0x236a7d,emissiveIntensity:1.2}));reward.position.set(0,.82,.28);reward.visible=false;door.add(reward);
-  Object.assign(R,{pathCells:cells,pathSet:new Set(cells.map(x=>x.key)),startCell:start,endCell:end,entryPad,door,doorSlab:slab,doorGlow:glow,rewardMesh:reward,phase:'puzzle',current:null,traversalHits:[]});
+  const entryBridge=new THREE.Mesh(new THREE.BoxGeometry(.28,.08,.34),std('#5ff0e0',{emissive:0x184e55}));entryBridge.position.set(entryPad.position.x,RY+.055,1.31);roomG.add(entryBridge);
+  const blueDoor=makePuzzleDoor({x:waterCellPos(end.r,end.c).x,z:-1.82,frame:'#5aa2ff',panel:'#18264f',accent:'#5ff0e0',reward:'#8feaff'}),door=blueDoor.group,slab=blueDoor.panel,glow=blueDoor.glow,reward=blueDoor.reward;
+  const exitBridge=new THREE.Mesh(new THREE.BoxGeometry(.28,.08,.76),std('#5ff0e0',{emissive:0x184e55}));exitBridge.position.set(waterCellPos(end.r,end.c).x,RY+.055,-1.42);roomG.add(exitBridge);
+  Object.assign(R,{pathCells:cells,pathSet:new Set(cells.map(x=>x.key)),startCell:start,endCell:end,entryPad,entryBridge,exitBridge,door,doorSlab:slab,doorGlow:glow,rewardMesh:reward,phase:'puzzle',current:null,traversalHits:[]});
   return R
 }
 function buildBlueAlignment(r,c,e){
-  const sh=shell(0,r,c,'#101d48','#21366d'),deep=e.type==='blueHard',targetValue=e.reward?.value||3;sign(deep?`DEEP BLUE · STAGE 2 · FIND ${targetValue}`:`SKY · FIND ${targetValue}`);
-  const target=new THREE.Mesh(new THREE.PlaneGeometry(.92,.92),new THREE.MeshBasicMaterial({map:starReferenceTex(targetValue),transparent:true}));target.position.set(0,RY+2.55,-1.5*S+.09);roomG.add(target);
-  const solution=deep?{az:90,el:-56,r:1,c:-1}:{az:0,el:-58,r:1,c:-1},look=V(0,RY+4.05,0),distance=3.45;
+  const sh=shell(0,r,c,'#101d48','#21366d'),deep=e.type==='blueHard',targetValue=e.reward?.value||3;guideSign(deep?'DEEP SKY':'SKY',`FIND ${targetValue}`,'LOOK · ALIGN · HOLD','#5ff0e0');
+  const solution=deep?{az:26,el:-24,r:1,c:-1}:{az:0,el:-24,r:1,c:-1},look=V(0,RY+2.3,0),distance=4;
   const er=solution.el*Math.PI/180,ea=solution.az*Math.PI/180,solutionCam=look.clone().add(V(Math.sin(ea)*Math.cos(er)*distance,Math.sin(er)*distance,Math.cos(ea)*Math.cos(er)*distance));
   const forward=look.clone().sub(solutionCam).normalize(),right=V(Math.cos(ea),0,-Math.sin(ea)),up=right.clone().cross(forward).normalize();
   const glyph=digitPoints(targetValue);
-  target.position.set(0,RY+4.85,-1.15);target.scale.set(.82,.82,1);
-  const stars=glyph.map(([x,y],i)=>{const dir=forward.clone().add(right.clone().multiplyScalar(x*.16)).add(up.clone().multiplyScalar(y*.16)).normalize(),p=solutionCam.clone().add(dir.multiplyScalar(1.35+i*.18)),size=.018+i*.0014;
+  const stars=glyph.map(([x,y],i)=>{const dir=forward.clone().add(right.clone().multiplyScalar(x*.18)).add(up.clone().multiplyScalar(y*.18)).normalize(),p=solutionCam.clone().add(dir.multiplyScalar(.9+i*.12)),size=.018+i*.0014;
     const m=new THREE.Mesh(new THREE.SphereGeometry(size,10,7),std('#ffffff',{emissive:0xffffff,emissiveIntensity:.65,roughness:.15}));m.position.copy(p);m.userData.twinkle=i*.83;roomG.add(m);return m});
-  const ambientStars=[];for(let i=0;i<48;i++){const size=.009+(i%5)*.002,p=V(((i*37)%101)/100*3.8-1.9,RY+2.25+((i*53)%97)/96*3.2,((i*71)%103)/102*3.1-1.65),m=new THREE.Mesh(new THREE.SphereGeometry(size,7,5),std('#d9f3ff',{emissive:0xbdeaff,emissiveIntensity:.55}));m.position.copy(p);m.userData.twinkle=i*.47;roomG.add(m);ambientStars.push(m)}
+  const ambientStars=[];for(let i=0;i<48;i++){const size=.009+(i%5)*.002,p=V(((i*37)%101)/100*3.8-1.9,RY+1.25+((i*53)%97)/96*2.7,((i*71)%103)/102*3.1-1.65),m=new THREE.Mesh(new THREE.SphereGeometry(size,7,5),std('#d9f3ff',{emissive:0xbdeaff,emissiveIntensity:.55}));m.position.copy(p);m.userData.twinkle=i*.47;roomG.add(m);ambientStars.push(m)}
   const marker=new THREE.Mesh(new THREE.RingGeometry(.22,.3,24),ringM(0x5ff0e0));marker.rotation.x=-Math.PI/2;roomG.add(marker);
-  const R=addBlueExit({kind:'blueAlign',variant:e.type,reward:e.reward,sh,stars,ambientStars,marker,targetValue,solution,look,distance,alignedSince:0,done:false,hits:null});marker.position.copy(R.entryPad.position).setY(RY+.15);return R
+  const R=addBlueExit({kind:'blueAlign',variant:e.type,reward:e.reward,sh,stars,ambientStars,marker,targetValue,solution,look,distance,entryLook:V(0,RY+.68,0),entryDistance:4.5,alignedSince:0,done:false,hits:null});marker.position.copy(R.entryPad.position).setY(RY+.15);return R
 }
 function buildWaterReveal(r,c,e){
-  const sh=shell(0,r,c,e.type==='blueHard'?'#09243f':'#0e3957',e.type==='blueHard'?'#145077':'#217ca5');sh.floor.forEach(t=>t.visible=false);const deep=e.type==='blueHard',targetValue=e.reward?.value||3,pat=waterDigit(targetValue),targetCells=new Set(),shells=[],shellHits=[];sign(deep?'DEEP BLUE · ADD 3 / REMOVE 4':`WATER · ADD 3 / REMOVE 4`);
-  const target=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.05,.05),new THREE.MeshStandardMaterial({map:waterReferenceTex(targetValue),roughness:.65}));target.position.set(0,RY+1.08,-1.5*S+.1);roomG.add(target);
+  const sh=shell(0,r,c,e.type==='blueHard'?'#09243f':'#0e3957',e.type==='blueHard'?'#145077':'#217ca5');sh.floor.forEach(t=>t.visible=false);const deep=e.type==='blueHard',targetValue=e.reward?.value||3,pat=waterDigit(targetValue),targetCells=new Set(),shells=[],shellHits=[];guideSign(deep?'DEEP WATER':'WATER',`MAKE ${targetValue}`,'ADD 3 · REMOVE 4','#77d9ee');
   for(let i=0;i<6;i++)for(let j=0;j<6;j++)if(pat[i][j]==='1')targetCells.add(i+','+j);
   const outside=[],inside=[];for(let i=0;i<6;i++)for(let j=0;j<6;j++)(targetCells.has(i+','+j)?inside:outside).push([i,j]);const extras=new Set(),missing=new Set(),offset=((e.devIndex||1)*3);for(let k=0;k<4;k++)extras.add(outside[(offset+k*5)%outside.length].join(','));for(let k=0;k<3;k++)missing.add(inside[(offset+k*4)%inside.length].join(','));
   const shellShape=new THREE.Shape();shellShape.moveTo(-.16,-.11);shellShape.lineTo(-.15,-.025);for(let n=0;n<=10;n++){const a=Math.PI-n*Math.PI/10,radius=n%2?.145:.175;shellShape.lineTo(Math.cos(a)*radius,Math.sin(a)*radius)}shellShape.lineTo(.16,-.11);shellShape.quadraticCurveTo(0,-.155,-.16,-.11);const shellGeo=new THREE.ExtrudeGeometry(shellShape,{depth:.055,bevelEnabled:true,bevelSize:.014,bevelThickness:.014,bevelSegments:2});
   for(let i=0;i<6;i++)for(let j=0;j<6;j++){const key=i+','+j,pos=waterCellPos(i,j),tile=new THREE.Mesh(new THREE.PlaneGeometry(.38,.38),new THREE.MeshStandardMaterial({color:(i+j)%2?0x0b496b:0x0e5b7e,roughness:.38,metalness:.08,transparent:true,opacity:.72}));tile.rotation.x=-Math.PI/2;tile.position.copy(pos).setY(RY-.1);roomG.add(tile);const active=targetCells.has(key)?!missing.has(key):extras.has(key),shadow=new THREE.Mesh(new THREE.CircleGeometry(.16,20),new THREE.MeshBasicMaterial({color:0x061721,transparent:true,opacity:.42,depthWrite:false}));shadow.scale.set(1,.62,1);shadow.rotation.x=-Math.PI/2;shadow.position.copy(pos).setY(RY-.035);shadow.visible=active;roomG.add(shadow);const mesh=new THREE.Mesh(shellGeo,std('#f3d49a',{emissive:0x100b05,roughness:.62}));mesh.rotation.x=-Math.PI/2;mesh.rotation.z=(i*13+j*19)%7*.025;mesh.position.copy(pos).setY(RY-.005);mesh.visible=active;mesh.castShadow=true;roomG.add(mesh);[-.105,-.07,-.035,0,.035,.07,.105].forEach(dx=>{const ridge=new THREE.Mesh(new THREE.CylinderGeometry(.017,.02,.205-Math.abs(dx)*.45,8),new THREE.MeshBasicMaterial({color:0x60361f,depthTest:false}));ridge.position.set(dx,.025,.045);ridge.rotation.z=-dx*3.4;ridge.renderOrder=5;mesh.add(ridge)});const hinge=new THREE.Mesh(new THREE.SphereGeometry(.04,10,7),new THREE.MeshBasicMaterial({color:0x60361f,depthTest:false}));hinge.scale.set(1.5,.72,.72);hinge.position.set(0,-.105,.052);hinge.renderOrder=5;mesh.add(hinge);const hit=new THREE.Mesh(new THREE.PlaneGeometry(.39,.39),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.rotation.x=-Math.PI/2;hit.position.copy(pos).setY(RY+.16);hit.userData={r:i,c:j};roomG.add(hit);shells.push({r:i,c:j,key,target:targetCells.has(key),active,initial:active,mesh,shadow,hit});shellHits.push(hit)}
   const waterPlane=new THREE.Mesh(new THREE.PlaneGeometry(2.78,2.78,12,12),new THREE.MeshPhysicalMaterial({color:0x23aee0,transparent:true,opacity:.46,roughness:.08,metalness:.05,transmission:.08,side:2,depthWrite:false}));waterPlane.rotation.x=-Math.PI/2;waterPlane.position.y=RY+.07;roomG.add(waterPlane);const ripple=new THREE.Mesh(new THREE.RingGeometry(.18,.25,32),new THREE.MeshBasicMaterial({color:0xd5fbff,transparent:true,opacity:.75,side:2,depthWrite:false}));ripple.rotation.x=-Math.PI/2;ripple.position.y=RY+.13;roomG.add(ripple);
-  return addBlueExit({kind:'waterReveal',variant:'water',gridSize:6,reward:e.reward,sh,target,targetValue,targetCells,shells,shellHits,nodes:shells.map(x=>x.mesh),waterPlane,ripple,added:0,removed:0,done:false,hits:null})
+  return addBlueExit({kind:'waterReveal',variant:'water',gridSize:6,reward:e.reward,sh,targetValue,targetCells,shells,shellHits,nodes:shells.map(x=>x.mesh),waterPlane,ripple,added:0,removed:0,done:false,hits:null})
 }
 async function stepBlueFloor(r,c){
   if(busy||!room||!['blueAlign','waterReveal'].includes(room.kind)||room.done)return;if(room.phase==='traversal')return walkBlueTraversal(r,c);if(Math.abs(r-rr)+Math.abs(c-rc)!==1){toast('Move one tile at a time');return}
@@ -876,7 +877,7 @@ function checkBlueAlignment(fromMove=false){
 async function finishDeepBlue(){const R=room,e=R.ent;R.done=true;busy=true;const vis=R.stars||R.nodes;
   await tween(.7,k=>vis.forEach(s=>{s.scale.setScalar(1+Math.sin(k*Math.PI)*.8);s.material.emissiveIntensity=1+k*3}));
   if(R.kind==='waterReveal'){toast('STAGE 1 COMPLETE\nNow look up into the deep sky');await fade(1,.4);clearRoom();const pa=posOf(entry.a);room=buildBlueAlignment(pa.z+1,pa.x+1,e);room.ent=e;rr=1;rc=-1;
-    player.position.copy(room.entryPad.position).setY(RY+.16);az=28;el=20;camSnap();await fade(0,.4);busy=false;hud();return}
+    player.position.copy(room.entryPad.position).setY(RY+.16);az=14;el=36;camSnap();await fade(0,.4);busy=false;hud();return}
   inv=inv.filter(x=>!(x.kind==='fragment'&&x.part==='leftU'));giveItem(itemOf('num',e.reward?.value||3,`blue-${e.devIndex}`));busy=false;markSolved(e);awardGreenFragment('blue');toast(`DEEP BLUE COMPLETE\nNumber ${e.reward?.value||3} and a green-key fragment were recovered`)}
 
 async function finishBlueTutorial(){
@@ -885,9 +886,9 @@ async function finishBlueTutorial(){
 }
 async function beginBlueTraversal(R){
   busy=true;R.phase='transition';const oldStars=R.stars||[];if(R.marker)R.marker.visible=false;if(R.target)R.target.visible=false;
-  const nodes=[];for(const cell of R.pathCells){let m;if(R.kind==='waterReveal'){m=R.shells.find(s=>s.key===cell.key).mesh;m.visible=true;m.scale.setScalar(1.12)}else{m=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),std('#ffffff',{emissive:0xcff5ff,emissiveIntensity:1.8}));m.position.copy(waterCellPos(cell.r,cell.c)).setY(RY+2.6+((cell.r*7+cell.c*3)%8)*.17);roomG.add(m)}m.userData.blueCell=cell;nodes.push(m)}
+  const nodes=[];for(const cell of R.pathCells){let m;if(R.kind==='waterReveal'){m=R.shells.find(s=>s.key===cell.key).mesh;m.visible=true;m.scale.setScalar(1.12)}else{m=new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf('star',.14),{depth:.045,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:1}),std('#ffffff',{emissive:0xcff5ff,emissiveIntensity:1.8}));m.rotation.x=-Math.PI/2;m.position.copy(waterCellPos(cell.r,cell.c)).setY(RY+2.35+((cell.r*7+cell.c*3)%8)*.13);roomG.add(m)}m.userData.blueCell=cell;nodes.push(m)}
   if(R.kind==='blueAlign')oldStars.forEach(s=>s.visible=false);const starts=nodes.map(m=>m.position.clone()),ends=R.pathCells.map(x=>waterCellPos(x.r,x.c).setY(RY+.16));
-  await tween(1.05,k=>nodes.forEach((m,i)=>{m.position.lerpVectors(starts[i],ends[i],k);m.rotation.y=k*Math.PI*2}));
+  await tween(1.05,k=>nodes.forEach((m,i)=>{m.position.lerpVectors(starts[i],ends[i],k);R.kind==='waterReveal'?m.rotation.y=k*Math.PI*2:m.rotation.z=k*Math.PI*2}));
   if(R.kind==='waterReveal'){R.waterPlane.position.y=RY+.02;R.waterPlane.material.opacity=.28}R.traversalNodes=nodes;R.traversalHits=nodes;R.gridSize=6;R.phase='traversal';R.current=null;R.doorGlow.intensity=.45;rr=R.startCell.r+1;rc=R.startCell.c;player.position.copy(R.entryPad.position).setY(RY+.16);az=0;el=48;camSnap();busy=false;toast(`THE ${R.kind==='waterReveal'?'SHELLS RISE':'STARS FALL'} INTO A PATH\nWalk the number to the door`);hud()
 }
 async function walkBlueTraversal(r,c){
@@ -1124,9 +1125,9 @@ async function enterRoom(){const e=entAt(on);if(!e||busy)return;
   const B={clock:buildClock,sudoku:buildSudoku,sudoku6:buildSudoku6,sky:buildBlueAlignment,water:buildWaterReveal,blueHard:buildWaterReveal,solar:buildSolar,yellow:buildYP,pink:buildYP,lamps:buildLamps,stroke:buildStroke,gemdoor:buildGemDoor,pedestal:buildPedestal}[e.type];
   room=B(pa.z+1,pa.x+1,e);room.ent=e;where='room';
   if(room.kind==='solar'||room.kind==='yp'){[rr,rc]=room.spawn}else if(room.kind==='A'){lampDraw();rr=1;rc=1}else if(room.kind==='B'){rr=1;rc=1}else if(room.kind==='blueAlign'){rr=1;rc=-1}else if(room.kind==='waterReveal'){rr=room.startCell.r+1;rc=room.startCell.c}else{rr=2;rc=1}
-  enterRoomSpace();if(room.kind==='solar'){az=24;el=50}else if(room.kind==='blueAlign'){az=28;el=18}else if(room.kind==='waterReveal'){az=18;el=58}else if(room.kind==='sudoku6'&&room.phase==='floor'){az=-90;el=48}camSnap();await dropIn();if(room.kind==='solar')solarUpdate();if(room.kind==='yp')ypDraw();if(['blueAlign','waterReveal'].includes(room.kind))player.position.copy(room.entryPad.position).setY(RY+.16);if(room.kind==='sudoku6'&&room.phase==='floor')player.position.copy(room.entryPad.position).setY(RY+.16);busy=false;leaveGlow=false;hud();
+  enterRoomSpace();if(room.kind==='solar'){az=24;el=50}else if(room.kind==='blueAlign'){az=14;el=36}else if(room.kind==='waterReveal'){az=18;el=58}else if(room.kind==='sudoku6'&&room.phase==='floor'){az=-90;el=48}camSnap();await dropIn();if(room.kind==='solar')solarUpdate();if(room.kind==='yp')ypDraw();if(['blueAlign','waterReveal'].includes(room.kind))player.position.copy(room.entryPad.position).setY(RY+.16);if(room.kind==='sudoku6'&&room.phase==='floor')player.position.copy(room.entryPad.position).setY(RY+.16);busy=false;leaveGlow=false;hud();
   if(room.kind==='sudoku6')showSudokuUI();
-  const intro={clock:'One numeral looks different…',sudoku:'An empty square…\nWhich number belongs here?',sudoku6:`White ${e.level}: select blank physical tiles\nand complete the 6×6 grid.`,sky:'Find the number among the twinkling stars.\nHold the correct view steady, then cross it to the door.',water:'Match the wall using exactly +3 shells and −4 shells.\nA wrong seven-change attempt resets.',blueHard:'Deep blue, stage 1: use exactly +3 and −4 shells\nto reveal the number.',solar:'Turn the mirrors so sunlight\nreaches every crystal.',yellow:`Yellow ${(e.ypLevel??0)+1} · colour match`,pink:`Pink ${(e.ypLevel??0)+1} · shape puzzle`,lamps:'Step on the buttons\nto light all three lamps',
+  const intro={clock:'One numeral looks different…',sudoku:'An empty square…\nWhich number belongs here?',sudoku6:`White ${e.level}: select blank physical tiles\nand complete the 6×6 grid.`,sky:'Find the number among the twinkling stars.\nHold the correct view steady, then cross it to the door.',water:'Form the signed number using exactly +3 shells and −4 shells.\nA wrong seven-change attempt resets.',blueHard:'Deep blue, stage 1: use exactly +3 and −4 shells\nto reveal the number.',solar:'Turn the mirrors so sunlight\nreaches every crystal.',yellow:`Yellow ${(e.ypLevel??0)+1} · colour match`,pink:`Pink ${(e.ypLevel??0)+1} · shape puzzle`,lamps:'Step on the buttons\nto light all three lamps',
     stroke:'Draw the shape on the wall\nin one stroke',gemdoor:'This door is missing a gem',pedestal:'Something fits in this pedestal'}[e.type];
   toast(e.solo?intro+`\nReward: ${e.item.glyph} ${e.item.name}`:room.kind==='sudoku6'&&room.phase==='floor'?'SUDOKU RESTORED\nContinue the pair-sum traversal.':intro);
   if(room.kind==='sudoku6'&&e.discoveries.some(x=>missingByValue(e,x.value)))setTimeout(()=>{if(where==='room'&&room.ent===e&&room.phase==='puzzle'){leaveGlow=true;toast('The wall bank contains gray numbers.\nFind their floating numbered balls or earn them in blue rooms.');hud()}},2800)}
@@ -1178,7 +1179,7 @@ function faceCamTo(n){if(Math.abs(n.y)>.5){el=n.y>0?55:-55}else{el=25;az=Math.at
 function camGoal(){let tgt,d,e=el;
   if(where==='surface'){if(mode==='puzzle'){tgt=V(0,0,0);d=8.6}else{tgt=player.getWorldPosition(V(0,0,0));d=5.2}}
   else if(where==='room'){
-    if(room&&room.kind==='blueAlign'&&room.phase==='puzzle'){tgt=room.look;d=room.distance;e=el}
+    if(room&&room.kind==='blueAlign'&&room.phase==='puzzle'){const overview=el>=0;tgt=overview?room.entryLook:room.look;d=overview?room.entryDistance:room.distance;e=el}
     else if(room&&['blueAlign','waterReveal'].includes(room.kind)){tgt=V(0,RY+.05,0);d=6.9;e=Math.max(el,50)}
     else if(room&&room.kind==='sudoku6'&&room.phase==='puzzle'){tgt=V(0,RY+.4,0);d=6.8;e=68}
     else{tgt=V(0,RY+.9,0);d=8.2;e=Math.max(Math.abs(el),42)}
@@ -1236,7 +1237,7 @@ function hud(){document.body.classList.toggle('inside-game',where!=='surface');l
       :`<b style="color:#7fe0a8">WALK THE SURFACE</b><i><b ${bb}>Left-click</b> a connected tile to move.<br><b ${bb}>Right-click</b> rotates a path · right-drag turns a row.</i>`;
     stat=`FACES <span style="color:#1fd6e0">${facesDone} / 6</span>`}
   else if(where==='room'){const c=entry.a,e=room.ent,nm=`<b style="color:#ffe27a">${NAMES[e.type].toUpperCase()} · ${layerName(c)} ${typeOf(c).toUpperCase()}</b>`;
-    const blueTip=room.phase==='traversal'?'Cross only the glowing number pieces and reach the door.':room.phase==='complete'?'Door reached. This entrance is complete.':room.kind==='waterReveal'?`Match the wall using exactly +3 and −4. Current: +${room.added}/3, −${room.removed}/4.`:'Find the number among the twinkling stars and hold the view steady.';
+    const blueTip=room.phase==='traversal'?'Cross only the glowing number pieces and reach the door.':room.phase==='complete'?'Door reached. This entrance is complete.':room.kind==='waterReveal'?`Form ${room.targetValue} using exactly +3 and −4 shells. Current: +${room.added}/3, −${room.removed}/4.`:'Find the number among the twinkling stars and hold the view steady.';
     const tip={clock:'Tap the numeral that doesn\'t belong.',sudoku:'Work out the missing number, then tap it in your bag.',sudoku6:room.phase==='floor'?(room.tutorialGroup?`Move toward the board to enter on the glowing ${room.def.solution[room.route[0][0]][room.route[0][1]]}. Rule: ${floorRule(room.def)}.`:`Cross using adjacent groups where ${floorRule(room.def)}.`):room.phase==='complete'?'Door reached. This entrance is complete.':'Select blanks and use any active wall number. Gray numbers require matching inventory balls.',sky:blueTip,water:blueTip,blueHard:blueTip,solar:room.kind==='solar'?solarTip():'',yellow:ypTip(),pink:ypTip(),lamps:'Tap the floor to walk. Light all three lamps.',stroke:'Tap a tile next to you. Draw the wall\'s shape in one stroke.',gemdoor:'Tap the matching gem in your bag.',pedestal:'Tap the matching shape in your bag.'}[e.type];
     help=nm+`<i>${room.done?'Solved ✓ — return to the surface.':tip}</i>`;stat='INSIDE THE CUBE'}
   else if(false){const c=entry.a;help=room.kind==='sudoku'?`<b style="color:#ffe27a">SUDOKU ROOM · ${layerName(c)} ${typeOf(c).toUpperCase()}</b><i>${room.done?'Solved!':'Tap the empty square.'}</i>`:`<b style="color:#9fd0ff">CLOCK ROOM · ${layerName(c)} ${typeOf(c).toUpperCase()}</b><i>${room.done?'You took the 3.':'Tap the number that doesn\'t belong.'}</i>`;stat='INSIDE THE CUBE'}

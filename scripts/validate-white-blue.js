@@ -25,7 +25,11 @@ assert(html.includes("room.added>=3") && html.includes("room.removed>=4"), "Wate
 assert(html.includes("function resetWaterPuzzle"), "Water attempt reset is missing");
 assert(html.includes("function beginBlueTraversal"), "Blue puzzle-to-traversal transformation is missing");
 assert(html.includes("function completeBlueDoor"), "Blue door/key-fragment completion is missing");
-assert(html.includes("RY,-1.82"), "Blue door is not placed beyond the far edge of the playfield");
+assert(html.includes("function makePuzzleDoor") && html.includes("z:-1.82"), "Shared puzzle door is not placed beyond the far edge of the playfield");
+assert(html.includes("guideSign(deep?'DEEP SKY':'SKY'"), "Sky direction sign is missing");
+assert(html.includes("guideSign(deep?'DEEP WATER':'WATER'"), "Water direction sign is missing");
+assert(!html.includes("map:starReferenceTex(targetValue)"), "Old framed sky reference picture is still in the room");
+assert(!html.includes("map:waterReferenceTex(targetValue)"), "Old framed water reference picture is still in the room");
 assert(html.includes("r:1,c:-1"), "Sky alignment is not anchored to the off-board entry platform");
 assert(html.includes("az=0;el=48"), "Blue traversal is not oriented upright toward the door");
 assert(html.includes("performance.now()-room.alignedSince>1600"), "Sky alignment does not require a steady hold");
