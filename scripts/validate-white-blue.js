@@ -41,7 +41,8 @@ assert(html.includes("function makeStarVoid") && html.includes("starVoid=makeSta
 assert(html.includes("skyBridge?.58:1.15") && html.includes("skyBridge?-1.37:-1.25"), "Sky exit bridge is not the requested half length");
 assert(html.includes("entryBridge.visible=R.kind==='waterReveal'") && !html.includes("skyDoorStars"), "Sky room still shows the entry ledge or added bridge stars");
 assert(html.includes("g.position.set(-1.5*S+.075,RY+1.2,-1.08)"), "Sky reference sign is not mounted on the left wall");
-assert(html.includes("return{tgt:eye.clone().add(forward.multiplyScalar(8)),pos:eye}") && html.includes("player.visible=!(where==='room'&&room&&room.kind==='blueAlign'&&room.phase==='puzzle')"), "Sky puzzle is not using its first-person camera");
+assert(html.includes("firstPerson:false") && html.includes("if(!room.firstPerson){tgt=V(0,RY+.68,0);d=4.5;e=36}") && html.includes("room.firstPerson=true;az=14;el=0"), "Sky room does not pan from its original arrival view into first person");
+assert(html.includes("return{tgt:eye.clone().add(forward.multiplyScalar(8)),pos:eye}") && html.includes("room.phase==='puzzle'&&room.firstPerson"), "Sky puzzle is not using its first-person camera after the player looks around");
 assert(html.includes("solution={az:14,el:-42,r:1,c:-1}"), "Sky constellation is not mounted overhead");
 assert(html.includes("blueAlign'&&room.phase==='puzzle'?-65") && html.includes("blueAlign'&&room.phase==='puzzle'?65"), "First-person sky pitch is not safely constrained");
 assert(html.includes("assets/playroom-background.png"), "Playroom background asset is not connected");
