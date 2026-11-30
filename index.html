@@ -641,6 +641,11 @@ function makeClamShell(){
   [-.72,-.48,-.24,0,.24,.48,.72].forEach((a,i)=>{const end=new THREE.Vector3(Math.sin(a)*.145,.105+Math.cos(a)*.055,.082),curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(0,-.105,.082),new THREE.Vector3(Math.sin(a)*.055,-.005,.092),end),ridge=new THREE.Mesh(new THREE.TubeGeometry(curve,8,.009,6,false),new THREE.MeshBasicMaterial({color:i%2?0xfff0d2:0xe99a62}));m.add(ridge)});
   const hinge=new THREE.Mesh(new THREE.SphereGeometry(.047,12,8),new THREE.MeshStandardMaterial({color:0xd47c4a,roughness:.45}));hinge.scale.set(1.55,.7,.65);hinge.position.set(0,-.105,.083);m.add(hinge);return m
 }
+function makeStarVoid(sh){
+  sh.floor.forEach(t=>t.visible=false);sh.base.visible=false;const abyss=new THREE.Mesh(new THREE.PlaneGeometry(4.15,4.15),new THREE.MeshBasicMaterial({color:0x03091d,side:2}));abyss.rotation.x=-Math.PI/2;abyss.position.y=RY-.82;roomG.add(abyss);const underStars=[];
+  for(let i=0;i<72;i++){const size=.012+(i%6)*.004,m=new THREE.Mesh(new THREE.SphereGeometry(size,7,5),new THREE.MeshBasicMaterial({color:i%5===0?0x8feaff:0xffffff}));m.position.set(((i*47)%113)/112*3.55-1.775,RY-.68+((i*31)%13)/12*.43,((i*71)%127)/126*3.55-1.775);m.userData.twinkle=i*.39;roomG.add(m);underStars.push(m)}
+  const veil=new THREE.Mesh(new THREE.PlaneGeometry(3.8,3.8),new THREE.MeshBasicMaterial({color:0x0b2557,transparent:true,opacity:.18,side:2,depthWrite:false}));veil.rotation.x=-Math.PI/2;veil.position.y=RY-.22;roomG.add(veil);return{abyss,underStars,veil}
+}
 function makePuzzleDoor({x=0,z=-1.82,rotationY=0,frame='#5aa2ff',panel='#18264f',accent='#ffd166',reward='#ffd166'}={}){
   const g=new THREE.Group();g.position.set(x,RY,z);g.rotation.y=rotationY;roomG.add(g);const panelMesh=new THREE.Mesh(new THREE.BoxGeometry(.82,1.38,.14),std(panel,{emissive:new THREE.Color(panel).multiplyScalar(.14),roughness:.46}));panelMesh.position.y=.73;g.add(panelMesh);[-.49,.49].forEach(px=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.14,1.5,.2),std(frame,{emissive:new THREE.Color(frame).multiplyScalar(.12)}));p.position.set(px,.75,0);g.add(p)});const arch=new THREE.Mesh(new THREE.TorusGeometry(.49,.075,12,30,Math.PI),std(frame,{emissive:new THREE.Color(frame).multiplyScalar(.12)}));arch.position.set(0,1.49,0);g.add(arch);const threshold=new THREE.Mesh(new THREE.BoxGeometry(1.14,.12,.34),std(accent,{emissive:new THREE.Color(accent).multiplyScalar(.18)}));threshold.position.set(0,.06,.1);g.add(threshold);const handle=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),std(accent,{emissive:new THREE.Color(accent).multiplyScalar(.35)}));handle.position.set(.24,.74,.1);g.add(handle);const glow=new THREE.PointLight(new THREE.Color(accent),.12,4);glow.position.set(0,.9,.35);g.add(glow);const prize=new THREE.Mesh(new THREE.OctahedronGeometry(.14),std(reward,{emissive:new THREE.Color(reward).multiplyScalar(.35),emissiveIntensity:1.2}));prize.position.set(0,.84,.34);prize.visible=false;g.add(prize);return{group:g,panel:panelMesh,glow,reward:prize}
 }
@@ -839,21 +844,21 @@ function addBlueExit(R,accent=0x8feaff){
   const entryPad=new THREE.Mesh(new THREE.BoxGeometry(.54,.14,.42),std('#3188c9',{emissive:0x123c66}));entryPad.position.set(waterCellPos(start.r,start.c).x,RY+.08,1.55);roomG.add(entryPad);
   const entryBridge=new THREE.Mesh(new THREE.BoxGeometry(.28,.08,.34),std('#5ff0e0',{emissive:0x184e55}));entryBridge.position.set(entryPad.position.x,RY+.055,1.31);roomG.add(entryBridge);
   const blueDoor=makePuzzleDoor({x:waterCellPos(end.r,end.c).x,z:-1.82,frame:'#5aa2ff',panel:'#18264f',accent:'#5ff0e0',reward:'#8feaff'}),door=blueDoor.group,slab=blueDoor.panel,glow=blueDoor.glow,reward=blueDoor.reward;
-  const exitBridge=new THREE.Mesh(new THREE.BoxGeometry(.28,.08,.76),std('#5ff0e0',{emissive:0x184e55}));exitBridge.position.set(waterCellPos(end.r,end.c).x,RY+.055,-1.42);roomG.add(exitBridge);
+  const exitBridge=new THREE.Mesh(new THREE.BoxGeometry(.3,.08,1.15),std('#5ff0e0',{emissive:0x184e55}));exitBridge.position.set(waterCellPos(end.r,end.c).x,RY+.055,-1.25);roomG.add(exitBridge);
   Object.assign(R,{pathCells:cells,pathSet:new Set(cells.map(x=>x.key)),startCell:start,endCell:end,entryPad,entryBridge,exitBridge,door,doorSlab:slab,doorGlow:glow,rewardMesh:reward,phase:'puzzle',current:null,traversalHits:[]});
   return R
 }
 function buildBlueAlignment(r,c,e){
-  const sh=shell(0,r,c,'#101d48','#21366d'),deep=e.type==='blueHard',targetValue=e.reward?.value||3;hideRoomWindows(sh);guideSign(deep?'DEEP SKY':'SKY',`FIND ${targetValue}`,'LOOK · ALIGN · HOLD','#5ff0e0',true);
-  const solution=deep?{az:26,el:-24,r:1,c:-1}:{az:0,el:-24,r:1,c:-1},look=V(0,RY+2.3,0),distance=4;
+  const sh=shell(0,r,c,'#101d48','#21366d'),deep=e.type==='blueHard',targetValue=e.reward?.value||3;hideRoomWindows(sh);const starVoid=makeStarVoid(sh);guideSign(deep?'DEEP SKY':'SKY',`FIND ${targetValue}`,'LOOK · ALIGN · HOLD','#5ff0e0',true);
+  const solution={az:14,el:-10,r:1,c:-1},look=V(0,RY+3.35,0),distance=4.4;
   const er=solution.el*Math.PI/180,ea=solution.az*Math.PI/180,solutionCam=look.clone().add(V(Math.sin(ea)*Math.cos(er)*distance,Math.sin(er)*distance,Math.cos(ea)*Math.cos(er)*distance));
   const forward=look.clone().sub(solutionCam).normalize(),right=V(Math.cos(ea),0,-Math.sin(ea)),up=right.clone().cross(forward).normalize();
   const glyph=digitPoints(targetValue);
-  const stars=glyph.map(([x,y],i)=>{const dir=forward.clone().add(right.clone().multiplyScalar(x*.18)).add(up.clone().multiplyScalar(y*.18)).normalize(),p=solutionCam.clone().add(dir.multiplyScalar(.9+i*.12)),size=.018+i*.0014;
+  const stars=glyph.map(([x,y],i)=>{const dir=forward.clone().add(right.clone().multiplyScalar(x*.12)).add(up.clone().multiplyScalar(y*.12)).normalize(),p=solutionCam.clone().add(dir.multiplyScalar(2.35+i*.17)),size=.024+i*.0018;
     const m=new THREE.Mesh(new THREE.SphereGeometry(size,10,7),std('#ffffff',{emissive:0xffffff,emissiveIntensity:.65,roughness:.15}));m.position.copy(p);m.userData.twinkle=i*.83;roomG.add(m);return m});
-  const ambientStars=[];for(let i=0;i<48;i++){const size=.009+(i%5)*.002,p=V(((i*37)%101)/100*3.8-1.9,RY+1.25+((i*53)%97)/96*2.7,((i*71)%103)/102*3.1-1.65),m=new THREE.Mesh(new THREE.SphereGeometry(size,7,5),std('#d9f3ff',{emissive:0xbdeaff,emissiveIntensity:.55}));m.position.copy(p);m.userData.twinkle=i*.47;roomG.add(m);ambientStars.push(m)}
+  const ambientStars=[];for(let i=0;i<56;i++){const size=.009+(i%5)*.002,p=V(((i*37)%101)/100*3.8-1.9,RY+1.35+((i*53)%97)/96*3.8,((i*71)%103)/102*3.1-1.65),m=new THREE.Mesh(new THREE.SphereGeometry(size,7,5),std('#d9f3ff',{emissive:0xbdeaff,emissiveIntensity:.55}));m.position.copy(p);m.userData.twinkle=i*.47;roomG.add(m);ambientStars.push(m)}
   const marker=new THREE.Mesh(new THREE.RingGeometry(.22,.3,24),ringM(0x5ff0e0));marker.rotation.x=-Math.PI/2;roomG.add(marker);
-  const R=addBlueExit({kind:'blueAlign',variant:e.type,reward:e.reward,sh,stars,ambientStars,marker,targetValue,solution,look,distance,entryLook:V(0,RY+.68,0),entryDistance:4.5,alignedSince:0,done:false,hits:null});marker.position.copy(R.entryPad.position).setY(RY+.15);return R
+  const R=addBlueExit({kind:'blueAlign',variant:e.type,reward:e.reward,sh,starVoid,stars,ambientStars,marker,targetValue,solution,look,distance,entryLook:V(0,RY+.68,0),entryDistance:4.5,alignedSince:0,holdMs:2400,done:false,hits:null});marker.position.copy(R.entryPad.position).setY(RY+.15);return R
 }
 function buildWaterReveal(r,c,e){
   const sh=shell(0,r,c,e.type==='blueHard'?'#09243f':'#0e3957',e.type==='blueHard'?'#145077':'#217ca5');hideRoomWindows(sh);sh.floor.forEach(t=>t.visible=false);const deep=e.type==='blueHard',targetValue=e.reward?.value||3,pat=waterDigit(targetValue),targetCells=new Set(),shells=[],shellHits=[];guideSign(deep?'DEEP WATER':'WATER',`MAKE ${targetValue}`,'ADD 3 · REMOVE 4','#77d9ee',true);
@@ -882,10 +887,10 @@ function checkWaterReveal(){
 }
 function angleDelta(a,b){return Math.abs(((a-b+540)%360)-180)}
 function checkBlueAlignment(fromMove=false){
-  if(!room||room.kind!=='blueAlign'||room.done)return;const close=rr===room.solution.r&&rc===room.solution.c&&angleDelta(az,room.solution.az)<14&&Math.abs(el-room.solution.el)<14;
+  if(!room||room.kind!=='blueAlign'||room.done)return;const da=angleDelta(az,room.solution.az),de=Math.abs(el-room.solution.el),near=rr===room.solution.r&&rc===room.solution.c&&da<12&&de<10;if(near&&!drag){const turn=((room.solution.az-az+540)%360)-180;az+=turn*.055;el+=(room.solution.el-el)*.055}const close=rr===room.solution.r&&rc===room.solution.c&&da<6&&de<6;
   room.stars.forEach(s=>s.material.emissiveIntensity=close?2.6:.85);
-  if(close){if(!room.alignedSince){room.alignedSince=performance.now();toast('HOLD THE NUMBER STEADY…')}if(performance.now()-room.alignedSince>1600)finishBlueTutorial()}
-  else{room.alignedSince=0;if(fromMove)toast('Stand on the marker, then look high into the sky until the stars match')}
+  if(close){if(!room.alignedSince){room.alignedSince=performance.now();toast('NUMBER CENTERED · HOLD STEADY…')}if(performance.now()-room.alignedSince>room.holdMs)finishBlueTutorial()}
+  else{room.alignedSince=0;if(fromMove)toast('Stand on the marker, then tilt gently upward until the distant stars form the number')}
 }
 async function finishDeepBlue(){const R=room,e=R.ent;R.done=true;busy=true;const vis=R.stars||R.nodes;
   await tween(.7,k=>vis.forEach(s=>{s.scale.setScalar(1+Math.sin(k*Math.PI)*.8);s.material.emissiveIntensity=1+k*3}));
@@ -1192,7 +1197,7 @@ function faceCamTo(n){if(Math.abs(n.y)>.5){el=n.y>0?55:-55}else{el=25;az=Math.at
 function camGoal(){let tgt,d,e=el;
   if(where==='surface'){if(mode==='puzzle'){tgt=V(0,0,0);d=8.6}else{tgt=player.getWorldPosition(V(0,0,0));d=5.2}}
   else if(where==='room'){
-    if(room&&room.kind==='blueAlign'&&room.phase==='puzzle'){const overview=el>=0;tgt=overview?room.entryLook:room.look;d=overview?room.entryDistance:room.distance;e=el}
+    if(room&&room.kind==='blueAlign'&&room.phase==='puzzle'){const mix=Math.max(0,Math.min(1,(18-el)/22));tgt=room.entryLook.clone().lerp(room.look,mix);d=room.entryDistance+(room.distance-room.entryDistance)*mix;e=el}
     else if(room&&['blueAlign','waterReveal'].includes(room.kind)){tgt=V(0,RY+.05,0);d=6.9;e=Math.max(el,50)}
     else if(room&&room.kind==='sudoku6'&&room.phase==='puzzle'){tgt=V(0,RY+.4,0);d=6.8;e=68}
     else{tgt=V(0,RY+.9,0);d=8.2;e=Math.max(Math.abs(el),42)}
@@ -1235,7 +1240,7 @@ function undoTurn(){if(turning||busy)return;const mv=myTurns.pop();if(!mv){toast
 function toggleMode(){if(where!=='surface'||busy)return;painting=false;mode=mode==='explore'?'puzzle':'explore';act();hud()}
 function scramble(n=20){let last=-1;for(let i=0;i<n;i++){let a;do a=Math.floor(Math.random()*3);while(a===last);last=a;turn(AX[a],Math.floor(Math.random()*3)-1,Math.random()<.5?1:-1,0)}}
 function autoSolve(){if(turning||busy||!log.length)return;solving=true;act();const h=log.splice(0);h.reverse().forEach(m=>turn(m.axis,m.idx,-m.dir,.07))}
-function devSolveBlue(){if(!room||room.done)return;if(room.phase==='traversal'){room.current={...room.endCell};rr=room.endCell.r;rc=room.endCell.c;player.position.copy(waterCellPos(rr,rc)).setY(RY+.3);completeBlueDoor();return}if(room.kind==='waterReveal'){room.shells.forEach(s=>{s.active=s.target;s.mesh.visible=s.shadow.visible=s.target;s.mesh.scale.setScalar(1)});room.added=3;room.removed=4;checkWaterReveal();return}if(room.kind==='blueAlign'){rr=room.solution.r;rc=room.solution.c;player.position.copy(room.entryPad.position).setY(RY+.16);az=room.solution.az;el=room.solution.el;camSnap();room.alignedSince=performance.now()-1700;checkBlueAlignment()}}
+function devSolveBlue(){if(!room||room.done)return;if(room.phase==='traversal'){room.current={...room.endCell};rr=room.endCell.r;rc=room.endCell.c;player.position.copy(waterCellPos(rr,rc)).setY(RY+.3);completeBlueDoor();return}if(room.kind==='waterReveal'){room.shells.forEach(s=>{s.active=s.target;s.mesh.visible=s.shadow.visible=s.target;s.mesh.scale.setScalar(1)});room.added=3;room.removed=4;checkWaterReveal();return}if(room.kind==='blueAlign'){rr=room.solution.r;rc=room.solution.c;player.position.copy(room.entryPad.position).setY(RY+.16);az=room.solution.az;el=room.solution.el;camSnap();room.alignedSince=performance.now()-room.holdMs-50;checkBlueAlignment()}}
 async function devOpenEntry(spec){
   if(!['127.0.0.1','localhost'].includes(location.hostname)||busy)return;
   if(where==='room')await leaveRooms();
@@ -1295,7 +1300,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
   hintM.material.opacity=hintUntil>now?.55+.35*Math.sin(t*6):Math.max(0,hintM.material.opacity-dt*2);
   if(room&&room.sh){const cd=V(cam.position.x,0,cam.position.z).normalize();room.sh.walls.forEach(w=>{const vis=w.userData.n.dot(cd)<.35;w.visible=vis;if(w.userData.win){w.userData.win.visible=vis;w.userData.fr.visible=vis}})}
   if(room&&room.kind==='waterReveal'&&!busy){if(room.phase==='puzzle')player.position.y=RY+.22+Math.sin(t*2.2)*.025;room.waterPlane.position.y=RY+(room.phase==='puzzle'?.105:.035)+Math.sin(t*1.7)*.014;room.waterPlane.material.opacity=(room.phase==='puzzle'?.3:.22)+.045*Math.sin(t*1.4);if(room.waterCaustics){room.waterCaustics.position.y=room.waterPlane.position.y+.013;room.waterCaustics.material.map.offset.set((t*.025)%1,(t*.014)%1);room.waterCaustics.material.opacity=.25+.08*Math.sin(t*1.25)}if(room.ripple){room.ripple.position.x=player.position.x;room.ripple.position.z=player.position.z;room.ripple.position.y=room.waterPlane.position.y+.025;room.ripple.scale.setScalar(1+.12*Math.sin(t*2.2));room.ripple.material.opacity=.48+.2*Math.sin(t*2.2)}if(room.poolRings)room.poolRings.forEach((q,i)=>{q.scale.setScalar(.75+((t*.34+i*.27)%1)*1.25);q.material.opacity=.38*(1-((t*.34+i*.27)%1))})}
-  if(room&&room.kind==='blueAlign'&&!busy){if(room.phase==='puzzle')room.stars.forEach((s,i)=>s.scale.setScalar(.78+.22*Math.sin(t*(3.1+i%3*.35)+s.userData.twinkle)));room.ambientStars.forEach((s,i)=>s.scale.setScalar(.55+.45*Math.sin(t*(2.2+i%4*.27)+s.userData.twinkle)))}
+  if(room&&room.kind==='blueAlign'&&!busy){if(room.phase==='puzzle')room.stars.forEach((s,i)=>s.scale.setScalar(.78+.22*Math.sin(t*(3.1+i%3*.35)+s.userData.twinkle)));room.ambientStars.forEach((s,i)=>s.scale.setScalar(.55+.45*Math.sin(t*(2.2+i%4*.27)+s.userData.twinkle)));if(room.starVoid)room.starVoid.underStars.forEach((s,i)=>s.scale.setScalar(.65+.35*Math.sin(t*(1.8+i%5*.21)+s.userData.twinkle)))}
   if(room&&room.kind==='blueAlign'&&!room.done&&room.phase==='puzzle')checkBlueAlignment();
   if(room&&room.kind==='core')room.holo.rotation.y=t*.4;if(room&&room.ring)room.ring.material.opacity=.55+.45*Math.sin(t*4);
   camUpdate(dt);ren.render(scene,cam)}

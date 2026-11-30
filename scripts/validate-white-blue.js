@@ -17,7 +17,7 @@ assert((html.match(/type='blueHard'/g) || []).length >= 1, "Deep-blue centre roo
 assert(html.includes("KEY_PROGRESS={white:{pieces:0"), "White/blue key progression is missing");
 assert(html.includes("part:'leftU',value:3"), "Final U-half reward is missing");
 assert(html.includes("digitPoints(targetValue)"), "Sky rooms are not rendering number-shaped stars");
-assert(html.includes("size=.018+i*.0014"), "Sky stars are not using the small white-star treatment");
+assert(html.includes("size=.024+i*.0018"), "Sky number stars are not scaled for the distant alignment view");
 assert(html.includes("const WATER_DIGITS="), "Water shell-number patterns are missing");
 assert(html.includes("gridSize:6"), "Water room is not using a 6x6 grid");
 assert(html.includes("function toggleWaterShell"), "Water shell removal/restoration is missing");
@@ -35,8 +35,10 @@ assert(html.includes("function makeClamShell"), "Water room is missing the model
 assert(html.includes("waterVolume") && html.includes("waterCaustics") && html.includes("poolRings"), "Water depth, caustics, or ripples are missing");
 assert(html.includes("r:1,c:-1"), "Sky alignment is not anchored to the off-board entry platform");
 assert(html.includes("az=0;el=48"), "Blue traversal is not oriented upright toward the door");
-assert(html.includes("performance.now()-room.alignedSince>1600"), "Sky alignment does not require a steady hold");
-assert(html.includes("ambientStars=[];for(let i=0;i<48"), "Sky ambient star field is missing");
+assert(html.includes("holdMs:2400") && html.includes("performance.now()-room.alignedSince>room.holdMs"), "Sky alignment does not require a consistent steady hold");
+assert(html.includes("ambientStars=[];for(let i=0;i<56"), "Sky ambient star field is missing");
+assert(html.includes("function makeStarVoid") && html.includes("starVoid=makeStarVoid(sh)"), "Sky room still depends on a visible tiled floor");
+assert(html.includes("new THREE.BoxGeometry(.3,.08,1.15)"), "Blue exit bridge does not reach the door threshold");
 assert(html.includes("assets/playroom-background.png"), "Playroom background asset is not connected");
 assert(html.includes("id=\"windowLeaves\""), "Animated window foliage layer is missing");
 assert(html.includes("id=\"wallClock\""), "Animated playroom clock is missing");
