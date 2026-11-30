@@ -21,6 +21,12 @@ assert(html.includes("size=.018+i*.0014"), "Sky stars are not using the small wh
 assert(html.includes("const WATER_DIGITS="), "Water shell-number patterns are missing");
 assert(html.includes("gridSize:6"), "Water room is not using a 6x6 grid");
 assert(html.includes("function toggleWaterShell"), "Water shell removal/restoration is missing");
+assert(html.includes("room.added>=3") && html.includes("room.removed>=4"), "Water add-three/remove-four limits are missing");
+assert(html.includes("function resetWaterPuzzle"), "Water attempt reset is missing");
+assert(html.includes("function beginBlueTraversal"), "Blue puzzle-to-traversal transformation is missing");
+assert(html.includes("function completeBlueDoor"), "Blue door/key-fragment completion is missing");
+assert(html.includes("performance.now()-room.alignedSince>1600"), "Sky alignment does not require a steady hold");
+assert(html.includes("ambientStars=[];for(let i=0;i<48"), "Sky ambient star field is missing");
 assert(html.includes("function makeNumberOrbs"), "Surface number orbs are missing");
 assert(html.includes("function promptUnlockNumber"), "Inventory-to-wall number activation is missing");
 assert(html.includes("data-entry=\"white-5\""), "Per-room developer shortcuts are missing");
