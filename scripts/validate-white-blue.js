@@ -35,7 +35,7 @@ assert(html.includes("function waterGuideSign(v){return pictureGuideSign(waterRe
 assert(html.includes("function hideRoomWindows") && (html.match(/hideRoomWindows\(sh\)/g) || []).length >= 2, "Blue room wall panels are still enabled");
 assert(html.includes("function makeClamShell") && html.includes("new THREE.CatmullRomCurve3(rimPts)") && html.includes("[-.96,-.72,-.48,-.24,0,.24,.48,.72,.96]"), "Water room is missing the deeply grooved fan-shaped shell");
 assert(html.includes("g.scale.setScalar(.72)") && html.includes("m.scale.setScalar(.88-k*.08)"), "Shells do not retain the smaller star-scale silhouette after rising");
-assert(html.includes("color:0xc97959") && html.includes("color:0xd8c8b1") && html.includes("emissiveIntensity=.025"), "Shell palette is still too yellow or overlit");
+assert(html.includes("color:0xd9e0df") && html.includes("color:0x657378") && html.includes("color:0xf2f4ef") && html.includes("emissiveIntensity=.018"), "Shell palette is not pearl white with cool top-shadow contrast");
 assert(html.includes("waterVolume") && html.includes("waterCaustics") && html.includes("poolRings"), "Water depth, caustics, or ripples are missing");
 assert(html.includes("r:1,c:-1"), "Sky alignment is not anchored to the off-board entry platform");
 assert(html.includes("az=0;el=48"), "Blue traversal is not oriented upright toward the door");
@@ -55,7 +55,7 @@ assert(html.includes("return{tgt:eye.clone().add(forward.multiplyScalar(8)),pos:
 assert(html.includes("solutionAz=(Math.random()<.5?-1:1)*(10+Math.random()*12)") && html.includes("solution={az:solutionAz,el:-42,r:1,c:-1}"), "Sky constellation does not randomize within wall-safe horizontal bearings");
 assert(html.includes("ruleX=(-1.5*S+(doorX-.58))/2") && html.includes("waterRuleSign(ruleX)"), "Water add/remove sign is not centered in the wall-door gap");
 assert(html.includes("glyph:'⊃'") && !html.includes("glyph:'⊂'"), "The final curved number fragment faces away from the completed 3");
-assert(html.includes("o.material.emissiveIntensity=.025"), "Risen shells still use the washed-out success glow");
+assert(html.includes("o.material.emissiveIntensity=.018"), "Risen shells still use the washed-out success glow");
 assert(html.includes("blueAlign'&&room.phase==='puzzle'?-65") && html.includes("blueAlign'&&room.phase==='puzzle'?65"), "First-person sky pitch is not safely constrained");
 assert(html.includes("assets/playroom-background.png"), "Playroom background asset is not connected");
 assert(html.includes("id=\"windowLeaves\""), "Animated window foliage layer is missing");
