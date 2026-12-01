@@ -51,8 +51,8 @@ const countSolutions = (grid, limit = 2) => {
   return count;
 };
 
-const expectedOrdinary = [2, 5, 8, 10, 12];
-const expectedExploration = [1, 2, 3, 3, 4];
+const expectedOrdinary = [2, 2, 3, 4, 4];
+const expectedExploration = [1, 2, 3, 3, 5];
 levels.forEach((L, i) => {
   const name = `${L.id || "white-" + (i + 1)}`;
   assert(validGrid(L.solution), `${name}: solution is not a valid 6x6 Sudoku`);
@@ -60,15 +60,18 @@ levels.forEach((L, i) => {
   assert(L.controlled.length === expectedExploration[i], `${name}: expected ${expectedExploration[i]} exploration number(s)`);
   const withCtrl = L.clues.map((r) => r.slice());
   L.controlled.forEach((ctrl) => {
-    assert(["maze", "blue", "blue-pair"].includes(ctrl.source), `${name}: unknown exploration source ${ctrl.source}`);
+    assert(["maze", "blue", "blue-center"].includes(ctrl.source), `${name}: unknown exploration source ${ctrl.source}`);
     assert(L.clues[ctrl.r][ctrl.c] === 0 && L.solution[ctrl.r][ctrl.c] === ctrl.value, `${name}: controlled slot mismatch`);
     withCtrl[ctrl.r][ctrl.c] = ctrl.value;
   });
+  const blankRows = new Set();
+  L.clues.forEach((row, r) => row.forEach((v) => { if (!v) blankRows.add(r); }));
+  assert(blankRows.size >= Math.min(3 + i, 6), `${name}: blanks are clustered into only ${blankRows.size} row(s)`);
   assert(countSolutions(withCtrl) === 1, `${name}: puzzle does not have exactly one solution`);
   const route = L.route;
   assert(route[0][0] === 2 && route[0][1] === 0, `${name}: route must start beside the entry`);
   assert([2, 3].includes(L.groupSize), `${name}: unsupported group size ${L.groupSize}`);
-  assert(route.length % L.groupSize === 0 && route[route.length - 1][1] === 5, `${name}: route must end at the door column in a full group`);
+  assert(route.length % L.groupSize === 0 && route[route.length - 1][0] === 2 && route[route.length - 1][1] === 5, `${name}: route must end on the centre tile directly at the door in a full group`);
   route.forEach((p, k) => {
     if (k) assert(Math.abs(p[0] - route[k - 1][0]) + Math.abs(p[1] - route[k - 1][1]) === 1, `${name}: route step ${k} is not adjacent`);
     if ((k + 1) % L.groupSize === 0) {
